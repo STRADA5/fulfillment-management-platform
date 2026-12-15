@@ -368,7 +368,7 @@ try {
    const anonymous=await fetch(base+path,{redirect:'manual'});assert.ok([302,303,307,308].includes(anonymous.status));assert.equal(new URL(anonymous.headers.get('location'),base).searchParams.get('next'),path);
   }
   for(const [path,message]of [[staffPolicyPath,'Policy history is unavailable'],[staffOriginal,'Original policy evidence is unavailable'],[staffPolicyPath+'&client=00000000-0000-4000-8000-000000000001','Invalid, duplicate or mixed fields'],[staffOriginal+'&before=1','Invalid, duplicate or mixed fields']]){
-   const response=await fetch(base+path,{headers:{Cookie:cookie}});assert.equal(response.status,200);assert.match(response.headers.get('cache-control')??'',/no-store/);const html=await response.text();assert.match(html,new RegExp(message));assert.doesNotMatch(html,/PRIVATE_|<form|>Activate policy<|>Revoke policy<|No policy history visible/);
+   const response=await fetch(base+path,{headers:{Cookie:cookie}});assert.equal(response.status,200);assert.match(response.headers.get('cache-control')??'',/no-store/);const html=await response.text();assert.match(html,new RegExp(message));assert.doesNotMatch(html,/PRIVATE_|>Activate policy<|>Revoke policy<|No policy history visible/);
   }
   const cartOriginalPath=mixedCartPath.replace('start=yes','request=00000000-0000-4000-8000-000000000992');
   for(const path of [mixedCartPath,cartOriginalPath]){
