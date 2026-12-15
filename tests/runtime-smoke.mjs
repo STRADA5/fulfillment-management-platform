@@ -425,7 +425,7 @@ try {
   assert.equal(productSetup.status, 200, logs);
   const productSetupHtml = await productSetup.text();
   assert.match(productSetupHtml,/Products and SKUs/);
-  assert.match(productSetupHtml,/aria-label="Create product draft"/);
+  assert.match(productSetupHtml,/Add product/);
   assert.match(productSetupHtml,/Save hidden draft/);
   assert.match(productSetupHtml,/does not add stock, approve pricing or publish/);
   const receiving=await fetch(base+"/fulfillment/receiving?client=00000000-0000-4000-8000-000000000001",{headers:{Cookie:cookie}});
