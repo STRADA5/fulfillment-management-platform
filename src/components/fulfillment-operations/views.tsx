@@ -10,6 +10,7 @@ import { toDisplayLabel } from "@/lib/utils";
 import { PageHeading } from "./page-heading";
 import { TrackingForm } from "./tracking-form";
 import { ClientHome } from "./client-home";
+import { normalizeBlendCompositionName } from "@/lib/fulfillment-inventory/blend-display";
 export function OperationsView({ snapshot, view, readiness, clientView = false, invoicesEnabled = false, openingCountsEnabled = false, }: {
     snapshot: OperationsSnapshot;
     view: string;
@@ -112,7 +113,7 @@ export function OperationsView({ snapshot, view, readiness, clientView = false, 
               </thead>
               <tbody>
                 {inventory.map((b) => (<tr className="border-t border-slate-200" key={b.id}>
-                    <td className="p-2">{b.name}</td>
+                    <td className="p-2">{normalizeBlendCompositionName(b.name)}</td>
                     <td className="p-2">{b.sku ?? "—"}</td>
                     <td className="p-2">{b.lot_number}</td>
                     <td className="p-2">{<WorkspaceText text={toDisplayLabel(b.status)}/>}{b.needs_review && b.status === "available" ? <WorkspaceText text=" · Expired — review required"/> : ""}</td>
@@ -128,7 +129,7 @@ export function OperationsView({ snapshot, view, readiness, clientView = false, 
         <h2 className="text-xl font-semibold"><WorkspaceText text="Low-stock products"/></h2>
         <p className="mt-2 text-sm text-slate-600"><WorkspaceText text="Products with inventory records at or below their configured threshold (default 10 units). Counts exclude unavailable and expired lots and already account for reserved stock. Compare variants before replenishing."/></p>
         <ListCount page={page} pageSize={pageSize} shown={stock.length} total={totals.stock} noun="products"/>
-        <div className="overflow-x-auto"><table className="mt-4 w-full text-left text-sm"><thead><tr>{["Product", "Available units", "Threshold", "Status"].map(label => <th key={label} className="p-2">{<WorkspaceText text={label}/>}</th>)}</tr></thead><tbody>{stock.map(product => <tr key={product.id} className="border-t border-slate-200"><td className="p-2">{product.name}</td><td className="p-2">{product.available_quantity.toLocaleString("en-US")}</td><td className="p-2">{product.threshold.toLocaleString("en-US")}</td><td className="p-2">{product.available_quantity === 0 ? <WorkspaceText text="Out of stock"/> : <WorkspaceText text="Low stock"/>}</td></tr>)}</tbody></table></div>
+        <div className="overflow-x-auto"><table className="mt-4 w-full text-left text-sm"><thead><tr>{["Product", "Available units", "Threshold", "Status"].map(label => <th key={label} className="p-2">{<WorkspaceText text={label}/>}</th>)}</tr></thead><tbody>{stock.map(product => <tr key={product.id} className="border-t border-slate-200"><td className="p-2">{normalizeBlendCompositionName(product.name)}</td><td className="p-2">{product.available_quantity.toLocaleString("en-US")}</td><td className="p-2">{product.threshold.toLocaleString("en-US")}</td><td className="p-2">{product.available_quantity === 0 ? <WorkspaceText text="Out of stock"/> : <WorkspaceText text="Low stock"/>}</td></tr>)}</tbody></table></div>
         {!stock.length ? <p className="mt-3 text-sm text-slate-600"><WorkspaceText text="No tracked products are below their stock threshold."/></p> : null}
       </section> : null}
       {view === "shipments" && (<>
@@ -180,3 +181,4 @@ function ListCount({ shown, total, noun, page, pageSize }: {
     const start = (page - 1) * pageSize;
     return <p className="mt-2 text-sm text-slate-500"><WorkspaceText text="Showing "/>{shown ? `${(start + 1).toLocaleString("en-US")}–${(start + shown).toLocaleString("en-US")}` : "0"}<WorkspaceText text=" of "/>{total.toLocaleString("en-US")} {<WorkspaceText text={noun}/>}.</p>;
 }
+
