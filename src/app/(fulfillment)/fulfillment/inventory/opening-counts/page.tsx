@@ -1,0 +1,13 @@
+import Link from 'next/link';
+import {notFound} from 'next/navigation';
+import {randomUUID} from 'node:crypto';
+import {z} from 'zod';
+import {getFulfillmentAccessSession} from '@/lib/fulfillment-access/data';
+import {OpeningCountWorkspace} from '@/lib/fulfillment-inventory/opening-count-contracts';
+import {OpeningCountImport,OpeningCountList} from './forms';
+export const dynamic='force-dynamic';
+export default async function OpeningCountsPage({searchParams}:{searchParams:Promise<Record<string,unknown>>}){
+ const q=z.object({client:z.uuid(),import:z.uuid().optional()}).safeParse(await searchParams);if(!q.success)notFound();const{client}=await getFulfillmentAccessSession();
+ const r=await client.rpc('read_fulfillment_opening_counts_v2',{p_tenant:q.data.client,p_import:q.data.import??null});if(r.error?.code==='42501')notFound();const p=OpeningCountWorkspace.safeParse(r.data);const valid=!r.error&&p.success&&p.data.tenant_id===q.data.client;
+ return <main className="mx-auto max-w-6xl p-4 sm:p-7"><Link className="inline-flex min-h-11 items-center text-cyan-200 underline" href={`/fulfillment/${q.data.client}/inventory`}>Back to inventory</Link><h1 className="mt-4 text-3xl font-semibold">Inventory to review</h1><Link className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-cyan-500 px-4 text-cyan-200" href={`/fulfillment/inventory/activate?client=${q.data.client}`}>Release reviewed inventory</Link><p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300">Your reported opening counts. Review quantities here before receiving and releasing stock. Existing receipts remain in My inventory.</p>{valid&&p.success?<>{p.data.imports.length>1?<nav aria-label="Saved inventory lists" className="mt-5 flex flex-wrap gap-3">{p.data.imports.map(i=><Link key={i.id} href={`/fulfillment/inventory/opening-counts?client=${q.data.client}&import=${i.id}`} className="min-h-11 py-3 text-cyan-200 underline">{i.source_label}</Link>)}</nav>:null}{p.data.lines.length?<OpeningCountList key={p.data.selected_id} data={p.data} categoryRequests={Object.fromEntries(p.data.lines.map(l=>[l.row_number,randomUUID()]))} requests={Object.fromEntries(p.data.lines.map(l=>[l.row_number,randomUUID()]))}/>:<p className="mt-6">No opening count list has been saved yet.</p>}<details className="mt-8 rounded-xl border border-slate-700 bg-slate-900 p-5"><summary className="min-h-11 cursor-pointer py-3 font-semibold">Import an inventory list</summary><OpeningCountImport tenant={q.data.client} request={randomUUID()}/></details></>:<p role="alert" className="mt-6 rounded-xl border border-amber-500 p-5">Inventory review setup is not available yet. No counts were imported.</p>}</main>;
+}

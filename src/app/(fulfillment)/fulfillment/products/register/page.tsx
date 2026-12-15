@@ -1,0 +1,18 @@
+import Link from 'next/link';
+import {z} from 'zod';
+import {OperationsShell} from '@/components/fulfillment-operations/shell';
+import {getFulfillmentAccessSession,listFulfillmentAccessContexts} from '@/lib/fulfillment-access/data';
+import {listFulfillmentWorkspaces} from '@/lib/fulfillment-operations/data';
+import {isClientWorkspaceView} from '@/lib/fulfillment-access/client-capabilities';
+import {PricedProductSetup,PricedProductReceipt} from '@/lib/fulfillment-inventory/priced-product-contracts';
+import {readReceivingSetup} from '@/lib/fulfillment-inventory/receiving';
+import {RegisterPricedProductForm} from '@/components/fulfillment-inventory/register-priced-product-form';
+export default async function RegisterPriceSheetProduct({searchParams}:{searchParams:Promise<{client?:string;request?:string}>}){
+ const [q,session,contexts,workspaces]=await Promise.all([searchParams,getFulfillmentAccessSession(),listFulfillmentAccessContexts(),listFulfillmentWorkspaces()]);
+ const choices=[...new Map([...contexts.providers.filter(p=>p.status==='active'&&p.role==='provider_manager').map(p=>({id:p.tenant_id,name:p.name})),...contexts.clients.filter(c=>c.capabilities.includes('client.catalog.manage')&&c.capabilities.includes('client.pricing.manage')).map(c=>({id:c.client_tenant_id,name:c.name}))].map(c=>[c.id,c])).values()];
+ const current=choices.find(c=>c.id===q.client),provider=contexts.providers.find(p=>p.tenant_id===current?.id),workspace=workspaces.find(w=>w.id===current?.id)??null;let setup:z.infer<typeof PricedProductSetup>|null=null,receipt:z.infer<typeof PricedProductReceipt>|null=null;
+ if(current&&(!q.request||z.uuid().safeParse(q.request).success)){const r=await session.client.rpc('read_priced_product_registration_setup',{p_tenant:current.id}),parsed=PricedProductSetup.safeParse(r.data);if(!r.error&&parsed.success&&parsed.data.tenant_id===current.id)setup=parsed.data;
+  if(q.request){const r=await session.client.rpc('read_priced_product_registration_receipt',{p_tenant:current.id,p_request:q.request}),p=PricedProductReceipt.safeParse(r.data);if(!r.error&&p.success&&p.data.tenant_id===current.id&&p.data.actor_user_id===session.user.id&&p.data.request_id===q.request)receipt=p.data;else setup=null;}}
+ const receiving=current?await readReceivingSetup(current.id).catch(()=>null):null;
+ return <OperationsShell providerWorkspace={provider} clientView={isClientWorkspaceView(contexts,current?.id)} email={session.user.email??''} workspace={workspace} workspaces={workspaces} platformAdmin={contexts.platform_admin}><div className="mx-auto min-w-0 max-w-3xl text-slate-100"><Link className="inline-block min-h-11 py-3 text-cyan-200 underline" href={current?`/fulfillment/products/new?client=${current.id}`:'/fulfillment/products/new'}>Add product</Link><h1 className="text-3xl font-semibold">Set up a price-sheet product</h1><p className="my-4 text-slate-300">{current?.name??'Choose a company'} · Link inventory packages to prices you already approved.</p>{!current?<nav className="flex flex-wrap gap-3">{choices.map(c=><Link className="min-h-11 rounded-lg border border-slate-600 p-3 text-cyan-200" key={c.id} href={`/fulfillment/products/register?client=${c.id}`}>{c.name}</Link>)}</nav>:!setup?<p role="alert">Approved prices or product-management access could not be loaded. Reload before registering; no replacement product was created.</p>:<RegisterPricedProductForm key={`${session.user.id}:${setup.tenant_id}:${setup.book_id}:${setup.binding_version}`} receiving={receiving} setup={setup} actor={session.user.id} savedReceipt={receipt}/>}</div></OperationsShell>;
+}

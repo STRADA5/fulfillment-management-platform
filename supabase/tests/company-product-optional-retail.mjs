@@ -1,0 +1,22 @@
+// Real PostgreSQL pricing, replay, publication and isolation rules; fictional rows only.
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {PGlite} from '@electric-sql/pglite';import {pgcrypto} from '@electric-sql/pglite/contrib/pgcrypto';import {seedCompanyPriceEditor,editorId as id} from './helpers/company-price-editor-fixture.mjs';import {loadProduction} from '../../tests/helpers/load-production.mjs';
+assert.equal(process.argv.length,2);const db=new PGlite({extensions:{pgcrypto}});let checks=0;
+try{
+ const f=await seedCompanyPriceEditor(db,{beforeEditor:async d=>{for(const p of ['proposed-opening-inventory-review.sql','proposed-inventory-categories.sql'])await d.exec(readFileSync('supabase/'+p,'utf8'));}});
+ for(const p of ['proposed-company-product-creation.sql','proposed-company-product-publication.sql','proposed-company-product-optional-retail.sql'])await db.exec(readFileSync('supabase/'+p,'utf8'));
+ const p={name:'Fictional wholesale peptide',family_code:'WHOLESALE',category:'peptides',classification:'research_only',unit_label:'Vial',unit_cost_cents:780,specification:'10 mg',requires_age_gate:false,reviewed:true,packs:[1,6,10,12].map((n,i)=>({units_per_pack:n,retail_cents:null,tier_2_cents:[3900,23400,39000,42900][i],tier_3_cents:null}))};
+ const add=(request,data=p)=>f.value('select public.add_fulfillment_company_product($1,$2,1,$3,$4) value',[f.client,f.book,request,JSON.stringify(data)]);
+ await f.actor(f.clientOwner);const saved=await add(id(910));assert.equal(saved.product.variants.length,4);assert.deepEqual(saved.product.variants.map(v=>v.price_cents),[3900,23400,39000,42900]);assert.notEqual(saved.wholesale_index,null);checks+=3;
+ assert.deepEqual(await add(id(910)),saved);checks++;
+ await assert.rejects(()=>add(id(910),{...p,unit_cost_cents:781}),e=>e.code==='23505');checks++;
+ const book=await f.value('select public.read_approved_pos_prices($1) value',[f.client]);for(const v of saved.product.variants){const row=book.variants.find(r=>r.variant_id===v.variant_id);assert.equal(row.retail,null);assert.equal(row.tier_3,null);assert.equal(row.tier_2.unit_price_cents,v.price_cents);checks+=3;}
+ assert.equal(book.cost_references.length,0);assert.equal(book.can_view_costs,false);checks+=2;
+ const review=await f.value('select public.read_fulfillment_product_publication($1,$2) value',[f.client,saved.product.product_id]);const {ProductPublicationSnapshotSchema}=loadProduction('lib/fulfillment-inventory/product-publication-contracts.ts');assert.equal(ProductPublicationSnapshotSchema.safeParse(review).success,true);assert.ok(review.packs.every(x=>x.approved_selling_prices.retail_cents===null));checks+=2;
+ const result=await f.value('select public.mark_fulfillment_product_catalog_ready($1,$2,$3,$4,$5) value',[f.client,saved.product.product_id,JSON.stringify(review),JSON.stringify({reference:'FICTIONAL-WHOLESALE',notes:'Exact fictional wholesale packages and unquoted retail checked',identity_checked:true,prices_checked:true,compliance_checked:true,specification_checked:true,specification_visibility:'staff_only'}),id(911)]);assert.equal(result.status,'product_catalog_ready');checks++;
+ const fresh=await f.value('select public.read_company_product_creation_setup($1) value',[f.client]);for(const amounts of [{retail_cents:null,tier_2_cents:null,tier_3_cents:null},{retail_cents:-1,tier_2_cents:100,tier_3_cents:null}]){await assert.rejects(()=>f.value('select public.add_fulfillment_company_product($1,$2,$3,$4,$5) value',[f.client,fresh.book_id,fresh.binding_version,id(912),JSON.stringify({...p,family_code:'BAD',packs:[{units_per_pack:1,...amounts}]})]),e=>e.code==='22023');checks++;}
+ await f.actor(f.outsider);await assert.rejects(()=>f.value('select public.read_company_product_receipt($1,$2) value',[f.client,id(910)]),e=>e.code==='42501');checks++;
+ await db.exec('reset role');assert.equal(Number(await f.value('select count(*) value from public.products')),1);checks++;
+ assert.equal(Number(await f.value('select count(*) value from public.bulk_buyer_catalog')),0);checks++;
+ for(const t of ['orders','batches','payment_transactions','fulfillment_stock_ledger']){assert.equal(Number(await f.value('select count(*) value from public.'+t)),0);checks++;}
+ console.log(JSON.stringify({status:'passed',checks,hosted:false,retail_fallback:false,stock_created:false}));
+}catch(e){console.error(JSON.stringify({status:'failed',checks,message:e.message,code:e.code}));process.exitCode=1;}finally{await db.close();}

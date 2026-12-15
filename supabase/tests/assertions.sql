@@ -1,0 +1,9 @@
+create function public.ok(value boolean,label text) returns text language plpgsql as $$begin if value is distinct from true then raise exception 'ASSERTION FAILED: %',label; end if; return 'ok: '||label;end$$;
+create function public.is(actual anyelement,expected anyelement,label text) returns text language plpgsql as $$begin if actual is distinct from expected then raise exception 'ASSERTION FAILED: % (actual %, expected %)',label,actual,expected;end if;return 'ok: '||label;end$$;
+create function public.throws_ok(query text,code text,message text,label text) returns text language plpgsql as $$declare gotcode text;gotmessage text;begin begin execute query;exception when others then get stacked diagnostics gotcode=returned_sqlstate,gotmessage=message_text;end;if gotcode is distinct from code or (message is not null and gotmessage is distinct from message) then raise exception 'ASSERTION FAILED: % (actual % %, expected % %)',label,gotcode,gotmessage,code,message;end if;return 'ok: '||label;end$$;
+create function public.lives_ok(query text,label text) returns text language plpgsql as $$begin execute query;return 'ok: '||label;end$$;
+create function public.no_plan() returns text language sql as $$select 'assertion rehearsal'$$;
+create function public.plan(integer) returns text language sql as $$select 'assertion rehearsal'$$;
+create function public.finish() returns text language sql as $$select 'finished assertions'$$;
+create function public.isnt(actual anyelement,expected anyelement,label text) returns text language plpgsql as $$begin if actual is not distinct from expected then raise exception 'ASSERTION FAILED: %',label;end if;return 'ok: '||label;end$$;
+create function public.matches(actual text,pattern text,label text) returns text language plpgsql as $$begin if actual is null or actual!~pattern then raise exception 'ASSERTION FAILED: %',label;end if;return 'ok: '||label;end$$;

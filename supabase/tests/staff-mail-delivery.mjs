@@ -1,0 +1,61 @@
+// All mailbox identities and provider receipts are fictional in an embedded DB.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {PGlite} from '@electric-sql/pglite';
+import {pgcrypto} from '@electric-sql/pglite/contrib/pgcrypto';
+import {seedCompanyPriceEditor,editorId as id} from './helpers/company-price-editor-fixture.mjs';
+assert.equal(process.argv.length,2);const db=new PGlite({extensions:{pgcrypto}});let checks=0;
+const check=(v,m)=>{assert.ok(v,m);checks++;},denied=async(fn,code='42501')=>{await assert.rejects(fn,e=>e.code===code);checks++;};
+try{
+ const f=await seedCompanyPriceEditor(db);
+ if(process.env.STAFF_MAIL_MAIN_REHEARSAL==='1')for(const path of ['tmp/staff-mail-hosted-prerequisites.json','tmp/staff-mail-invite-prerequisite.json','tmp/staff-mail-base-invite-prerequisite.json'])for(const row of JSON.parse(readFileSync(path,'utf8')))await db.exec(row.definition);
+ await db.exec(readFileSync(process.env.STAFF_MAIL_MAIN_REHEARSAL==='1'?'tmp/staff-mail-hosted-migration.sql':'supabase/proposed-staff-mail-delivery.sql','utf8'));
+ const invitation=id(900),credential={version:1,iv:'fictional-only',ciphertext:'fictional-encrypted-value',tag:'fictional-only'};
+ await db.query("insert into public.fulfillment_staff_invitations(id,scope_kind,client_tenant_id,invited_email,role,invited_by,expires_at)values($1,'client',$2,'invited@example.test','salesperson',$3,now()+interval '1 day')",[invitation,f.client,f.clientOwner]);
+ await f.actor(f.clientOwner);await denied(()=>f.value('select public.read_staff_mail_connection() value'));
+ const begin=(request=id(901),resend=false,ack=false)=>f.value('select public.begin_staff_invitation_delivery($1,1,$2,$3,$4) value',[invitation,request,resend,ack]);
+ check((await begin()).state==='setup_required','missing sender never pretends an email was sent');
+ await denied(()=>f.value('select public.save_staff_mail_connection($1,$2,0,$3) value',['sender@example.test',JSON.stringify(credential),id(902)]));
+ await db.exec('reset role');const sf='8174278e-afa5-46e7-b57a-01a1c618a182';await db.query("insert into public.tenants(id,name,slug,support_email)values($1,'Fictional Strada','fictional-strada','synthetic@example.test')",[sf]);await db.query("update public.fulfillment_provider_accounts set operator_tenant_id=$1,account_kind='internal' where id=$2",[sf,f.provider]);
+ await f.actor(f.manager);const a=await f.value('select public.begin_staff_mail_connection($1,0,$2) value',['sender@example.test',id(903)]);await db.exec('reset role;set role service_role');
+ await denied(()=>f.value('select public.save_staff_mail_connection($1,$2,0,$3) value',['sender@example.test',JSON.stringify(credential),id(999)]));
+ const configured=await f.value('select public.save_staff_mail_connection($1,$2,0,$3) value',['sender@example.test',JSON.stringify(credential),a.authorization_id]);check(configured.configured&&configured.version===1,'worker can save only an authorized connection');
+ await f.actor(f.clientOwner);const started=await begin();check(started.can_send&&started.state==='sending','a current client manager can claim its exact saved invitation');
+ await denied(()=>f.value('select public.acquire_staff_invitation_delivery($1) value',[started.attempt_id]));
+ await denied(()=>f.value('select credential value from app_private.fulfillment_staff_mail_connection'));
+ await db.exec('reset role;set role service_role');const claim=await f.value('select public.acquire_staff_invitation_delivery($1) value',[started.attempt_id]);check(claim.recipient==='invited@example.test'&&claim.sender==='sender@example.test','worker gets exact server-owned sender and recipient');
+ check(await f.value('select public.acquire_staff_invitation_delivery($1) value',[started.attempt_id])===null,'a competing worker cannot send the same claim twice');
+ await f.actor(f.clientOwner);check(!(await begin()).can_send,'retry during delivery cannot reacquire the worker');
+ await db.exec('reset role;set role service_role');const sent=await f.value('select public.finish_staff_invitation_delivery($1,$2,$3) value',[started.attempt_id,'sent','<fictional-provider-receipt@example.test>']);check(sent.state==='sent','only a worker receipt records Sent');
+ await f.actor(f.clientOwner);check((await begin()).state==='sent'&&!(await begin()).can_send,'a lost response recovers Sent without another email');check((await begin(id(904),true)).state==='rate_limited','immediate duplicate resend is throttled');
+ await db.exec('reset role');await db.query("update app_private.fulfillment_staff_mail_attempts set finished_at=now()-interval '1 minute' where id=$1",[started.attempt_id]);
+ await f.actor(f.clientOwner);const second=await begin(id(905),true);check(second.can_send,'an explicit resend can create a new attempt');
+ await db.exec('reset role;set role service_role');await f.value('select public.acquire_staff_invitation_delivery($1) value',[second.attempt_id]);await f.value('select public.finish_staff_invitation_delivery($1,$2,null) value',[second.attempt_id,'unconfirmed']);
+ await f.actor(f.clientOwner);check((await begin(id(906),true)).state==='unconfirmed','uncertain SMTP acceptance never triggers automatic resend');const third=await begin(id(907),true,true);check(third.can_send,'operator acknowledgement is required for another uncertain email');
+ await f.actor(f.sales);await denied(()=>begin(id(908)));await f.actor(f.clientOwner);await db.exec('reset role');
+ check(Number(await f.value('select count(*) value from public.fulfillment_client_members'))===2,'mail delivery creates no membership');check(await f.value('select status value from public.fulfillment_staff_invitations where id=$1',[invitation])==='pending','email sending never accepts access');
+ await assert.rejects(()=>db.query("update app_private.fulfillment_staff_mail_events set event_kind='changed'"),/fulfillment_immutable_record/);checks++;
+ await f.actor(f.manager);check((await f.value('select public.disconnect_staff_mail_connection(1,$1) value',[id(909)])).configured===false,'only Fulfillment can disconnect its sender');
+ await db.exec('reset role');check(await f.value('select credential value from app_private.fulfillment_staff_mail_connection')===null,'disconnect clears the stored encrypted credential');
+ await db.exec('set role service_role');check(await f.value('select public.acquire_staff_invitation_delivery($1) value',[third.attempt_id])===null,'disconnect cancels a claimed but unsent email');
+ await f.actor(f.clientOwner);check((await begin(id(910))).state==='setup_required','saved invitations remain usable after a sender is disconnected');
+ // Legacy Suite jobs keep running. Only an explicitly claimed staff invite is
+ // handed off; an uncertain queued email requires duplicate acknowledgement.
+ await db.exec('reset role');
+ const legacyInvite=id(920),legacyEvent=id(921);
+ await db.query("insert into public.email_events(id,tenant_id,event_type,status,to_email)values($1,$2,'fulfillment_staff_invitation','queued','legacy@example.test')",[legacyEvent,f.client]);
+ await db.query("insert into public.fulfillment_staff_invitations(id,scope_kind,client_tenant_id,invited_email,role,invited_by,expires_at,email_event_id)values($1,'client',$2,'legacy@example.test','salesperson',$3,now()+interval '1 day',$4)",[legacyInvite,f.client,f.clientOwner,legacyEvent]);
+ check(await f.value('select public.is_fulfillment_invitation_email_eligible($1) value',[legacyEvent]),'unclaimed legacy invitation stays eligible for the old job');
+ await f.actor(f.manager);const nextAuth=await f.value('select public.begin_staff_mail_connection($1,2,$2) value',['sender@example.test',id(922)]);
+ await db.exec('reset role;set role service_role');await f.value('select public.save_staff_mail_connection($1,$2,2,$3) value',['sender@example.test',JSON.stringify(credential),nextAuth.authorization_id]);
+ await f.actor(f.clientOwner);
+ check((await f.value('select public.read_staff_invitation_delivery($1) value',[legacyInvite])).state==='unconfirmed','legacy queued is honestly uncertain');
+ const handoff=(request,ack=false,resend=false)=>f.value('select public.begin_staff_invitation_delivery($1,1,$2,$3,$4) value',[legacyInvite,request,resend,ack]);
+ check(!(await handoff(id(923))).can_send,'legacy queue cannot be silently resent');
+ await db.exec('reset role');await db.query("update public.email_events set status='sent' where id=$1",[legacyEvent]);
+ await f.actor(f.clientOwner);check((await handoff(id(924))).state==='sent','legacy Sent stays Sent without a fresh attempt');
+ const moved=await handoff(id(925),false,true);check(moved.can_send,'explicit resend hands off a prior Sent staff invite');
+ await db.exec('reset role');check(!await f.value('select public.is_fulfillment_invitation_email_eligible($1) value',[legacyEvent]),'old worker cannot claim a staff invite handed to the new mailer');
+ check(await f.value('select status value from public.email_events where id=$1',[legacyEvent])==='sent','old email history is preserved');
+ console.log(JSON.stringify({status:'passed',checks,hosted:false,real_email_sent:false}));
+}catch(e){console.error(JSON.stringify({status:'failed',checks,code:e.code,message:e.message,where:e.where}));process.exitCode=1;}finally{await db.close();}

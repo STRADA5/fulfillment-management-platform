@@ -1,0 +1,60 @@
+import {PGlite} from '@electric-sql/pglite';
+import {pgcrypto} from '@electric-sql/pglite/contrib/pgcrypto';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import {id} from './helpers/pos-processor-fixture.mjs';
+import {seedWarehouseFixture} from './helpers/warehouse-fixture.mjs';
+const db=new PGlite({extensions:{pgcrypto}});let checks=0,sequence=9000;
+const eq=(a,b)=>{assert.deepEqual(a,b);checks++;},deny=async(fn,code)=>{await assert.rejects(fn,e=>e.code===code);checks++;};
+const value=async(sql,args=[])=>(await db.query(sql,args)).rows[0].value;
+const root=()=>db.exec('reset role');
+const actor=async user=>{await db.exec('set role authenticated');await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:user,role:'authenticated'})]);};
+try{
+ const f=await seedWarehouseFixture(db);const{provider,external,near,far,third,nearBatch,farBatch,thirdBatch,order,item,relation,secondVariant,secondItem}=f;
+ const read=()=>value('select public.read_fulfillment_order_route($1,$2) value',[f.tenant,order]);
+ const locations=async()=> (await read()).warehouses.map(w=>w.location_id).sort();
+ const before=await value("select jsonb_build_object('ledger',(select count(*) from public.fulfillment_stock_ledger),'payments',(select count(*) from public.payment_transactions),'members',(select count(*) from public.fulfillment_client_members),'reservations',(select count(*) from public.order_inventory_reservations)) value");
+ await actor(f.owner);eq(await locations(),[near,far,third].sort());eq((await read()).assignment,'unassigned');eq((await read()).lines,[{variant_id:f.variant,quantity:3}]);
+ await actor(f.outsider);await deny(read,'42501');await actor(f.owner);await deny(()=>value('select public.read_fulfillment_order_route($1,$2) value',[f.otherTenant,order]),'42501');
+ await root();eq(await value("select has_function_privilege('anon','public.read_fulfillment_order_route(uuid,uuid)','EXECUTE') value"),false);eq(await value("select has_function_privilege('service_role','public.read_fulfillment_order_route(uuid,uuid)','EXECUTE') value"),false);
+ const mutateRead=async(sql,args,expected)=>{await root();await db.query(sql,args);await actor(f.owner);eq(await locations(),expected.sort());};
+ await mutateRead("update public.fulfillment_client_services set status='disabled' where relationship_id=$1",[relation],[near,far]);
+ await mutateRead("update public.fulfillment_client_services set status='enabled' where relationship_id=$1",[relation],[near,far,third]);
+ await mutateRead("update public.fulfillment_client_relationships set status='revoked' where id=$1",[relation],[near,far]);
+ await mutateRead("update public.fulfillment_client_relationships set status='active' where id=$1",[relation],[near,far,third]);
+ await mutateRead("update public.fulfillment_provider_software_entitlements set status='suspended' where provider_id=$1",[provider],[third]);
+ await mutateRead("update public.fulfillment_provider_software_entitlements set status='active' where provider_id=$1",[provider],[near,far,third]);
+ await mutateRead("update public.fulfillment_locations set status='held' where id=$1",[near],[far,third]);
+ await mutateRead("update public.fulfillment_locations set status='active' where id=$1",[near],[near,far,third]);
+ await mutateRead("update public.batches set status='quarantined' where id=$1",[nearBatch],[far,third]);
+ await mutateRead("update public.batches set status='available',expires_at='2000-01-01' where id=$1",[nearBatch],[far,third]);
+ await mutateRead("update public.batches set expires_at='2099-01-01',quantity_available=2 where id=$1",[nearBatch],[far,third]);
+ await mutateRead("update public.batches set quantity_available=5 where id=$1",[nearBatch],[near,far,third]);
+ await mutateRead("update public.fulfillment_stock_balances set custodian_provider_id=$1 where batch_id=$2",[external,nearBatch],[far,third]);
+ await mutateRead("update public.fulfillment_stock_balances set custodian_provider_id=$1 where batch_id=$2",[provider,nearBatch],[near,far,third]);
+ await mutateRead("update public.fulfillment_stock_balances set stock_owner_tenant_id=$1 where batch_id=$2",[f.otherTenant,nearBatch],[far,third]);
+ await mutateRead("update public.fulfillment_stock_balances set stock_owner_tenant_id=$1 where batch_id=$2",[f.tenant,nearBatch],[near,far,third]);
+ await mutateRead("update public.fulfillment_stock_balances set quantity_on_hand=99 where batch_id=$1",[nearBatch],[far,third]);
+ await mutateRead("update public.fulfillment_stock_balances set quantity_on_hand=5 where batch_id=$1",[nearBatch],[near,far,third]);
+ // An unresolved hold against the same batch is conservatively withheld here.
+ await root();const otherOrder=id(1040),otherItem=id(1041);await db.query("insert into public.orders(id,tenant_id,order_number,status,payment_status) values($1,$2,'HELD-OTHER','awaiting_payment','pending')",[otherOrder,f.tenant]);
+ await db.query("insert into public.order_items(id,tenant_id,order_id,product_id,variant_id,batch_id,product_name,quantity,unit_price_cents,total_cents) values($1,$2,$3,$4,$5,$6,'Held',3,1000,3000)",[otherItem,f.tenant,otherOrder,f.product,f.variant,nearBatch]);
+ await db.query("insert into public.order_inventory_reservations(tenant_id,order_id,order_item_id,batch_id,quantity,status,expires_at) values($1,$2,$3,$4,3,'allocated','infinity')",[f.tenant,otherOrder,otherItem,nearBatch]);
+ await actor(f.owner);eq(await locations(),[far,third].sort());await root();await db.query("update public.order_inventory_reservations set status='released' where order_id=$1",[otherOrder]);await actor(f.owner);eq(await locations(),[near,far,third].sort());
+ // Individual SKU capacity is insufficient when the whole basket cannot be filled.
+ await root();await db.query("insert into public.order_items(id,tenant_id,order_id,product_id,variant_id,product_name,quantity,unit_price_cents,total_cents) values($1,$2,$3,$4,$5,'Second item',2,1000,2000)",[secondItem,f.tenant,order,f.product,secondVariant]);await actor(f.owner);eq(await locations(),[far]);
+ await root();await db.query("update public.order_items set quantity=1,total_cents=1000 where id=$1",[secondItem]);await actor(f.owner);eq(await locations(),[far,third].sort());
+ // A preassigned lot is never rerouted, even when another warehouse is nearer.
+ await root();await db.query('update public.order_items set batch_id=$1 where id=$2',[farBatch,item]);await actor(f.owner);eq((await read()).assignment,'fixed');eq((await read()).warehouses,[]);await root();await db.query('update public.order_items set batch_id=null where id=$1',[item]);
+ await db.query("insert into public.order_inventory_reservations(tenant_id,order_id,order_item_id,batch_id,quantity,status,expires_at) values($1,$2,$3,$4,3,'released',now())",[f.tenant,order,item,farBatch]);await actor(f.owner);eq((await read()).assignment,'fixed');eq((await read()).warehouses,[]);await root();
+ await db.query('update public.orders set compliance_hold=true where id=$1',[order]);await actor(f.owner);await deny(read,'42501');await root();await db.query("update public.orders set compliance_hold=false,payment_status='refunded' where id=$1",[order]);await actor(f.owner);await deny(read,'42501');
+ await root();await db.query("update public.orders set payment_status='pending' where id=$1",[order]);
+ const baseline=await value("select jsonb_build_object('ledger',(select count(*) from public.fulfillment_stock_ledger),'payments',(select count(*) from public.payment_transactions),'members',(select count(*) from public.fulfillment_client_members),'reservations',(select count(*) from public.order_inventory_reservations)) value");
+ await actor(f.owner);await read();await read();await root();eq(await value("select jsonb_build_object('ledger',(select count(*) from public.fulfillment_stock_ledger),'payments',(select count(*) from public.payment_transactions),'members',(select count(*) from public.fulfillment_client_members),'reservations',(select count(*) from public.order_inventory_reservations)) value"),baseline);eq(before.payments,baseline.payments);eq(before.ledger,baseline.ledger);eq(before.members,baseline.members);
+ await db.query("update auth.users set banned_until=now()+interval '1 day' where id=$1",[f.owner]);await actor(f.owner);await deny(read,'42501');await root();await db.query('update auth.users set banned_until=null where id=$1',[f.owner]);
+ await db.exec(readFileSync(new URL('assertions.sql',import.meta.url),'utf8'));
+ const qualityResults=await db.exec(readFileSync(new URL('repack-output-quality.sql',import.meta.url),'utf8'));
+ const qualityChecks=qualityResults.flatMap(r=>r.rows).flatMap(r=>Object.values(r)).filter(v=>typeof v==='string'&&v.startsWith('ok: ')).length;
+ assert.ok(qualityChecks>20,'The actual source/quality contract must run, not an empty fixture.');
+ console.log(`Warehouse routing preview: ${checks} PostgreSQL assertions passed; no stock or assignment mutations. Canonical repack quality contract: ${qualityChecks} assertions passed.`);
+}finally{await db.close();}

@@ -1,0 +1,22 @@
+{
+  "format_version": 1,
+  "source_sha256": "4b47d56944a50e9c6436fd4807763a8ab93a8de4ab72081bded53b78f1fda2cf",
+  "renderer_sha256": "4b4beaea6f1aa6e660e0570a822d1a390727718bdb4d875942967016c84646e8",
+  "icons": {
+    "180": {
+      "src": "/brand/strada-app-180-19847dcf6b9d.png",
+      "sha256": "19847dcf6b9d63b00caf52e11635bbf67502c32c321043acc83e37e33fa42aa5",
+      "bytes": 20281
+    },
+    "192": {
+      "src": "/brand/strada-app-192-d0ef719b6ab4.png",
+      "sha256": "d0ef719b6ab422cb2b684a6f122d71c5c86d2395d5e363fef7b0387c323aa758",
+      "bytes": 22564
+    },
+    "512": {
+      "src": "/brand/strada-app-512-537911e5e633.png",
+      "sha256": "537911e5e6333f341274e19515f44455d31e7c3af10ab688a27d8a5a47fb1bf2",
+      "bytes": 127161
+    }
+  }
+}

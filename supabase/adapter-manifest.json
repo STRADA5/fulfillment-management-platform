@@ -1,0 +1,49 @@
+{
+  "sourceCommit": "a390fd8a06061d85e948cb9a201c3664685d886c",
+  "overrides": [
+    {
+      "symbol": "app_private.is_fulfillment_platform_admin(uuid)",
+      "purpose": "Use explicitly approved target installation administrators, never shared Suite platform membership."
+    },
+    {
+      "symbol": "app_private.require_fulfillment_actor()",
+      "purpose": "Recheck target Auth user existence, deletion, ban and anonymous status on every actor RPC."
+    },
+    {
+      "symbol": "public.invite_fulfillment_staff_v2(text,uuid,uuid,text,text,uuid)",
+      "purpose": "Preserve guarded invitation receipt; explicitly manual delivery, no shared Suite email/link."
+    },
+    {
+      "symbol": "public.process_verified_payment_webhook(text,text,text,text,text,jsonb,uuid,uuid,uuid,uuid,text,integer,text,text)",
+      "purpose": "Apply exact checked source direct-Stripe allowlist patch from 20260827010031, retaining reconciliation proof."
+    },
+    {
+      "symbol": "public.record_bulk_warehouse_shipment(uuid,uuid,text,text)",
+      "purpose": "Add current Auth actor recheck to compatibility direct tracking entrypoint, preserving all allocation/payment/shipping guards."
+    },
+    {
+      "symbol": "app_private.require_bulk_seller(uuid)",
+      "purpose": "Add target Auth actor recheck while preserving the original seller membership and tenant boundary."
+    }
+  ],
+  "pricingSourceGates": [
+    {
+      "symbol": "app_private.enforce_pos_organization_pricing()",
+      "expectedReplacementCount": 1
+    },
+    {
+      "symbol": "public.manage_bulk_buyer(uuid,text,jsonb)",
+      "expectedReplacementCount": 1
+    },
+    {
+      "symbol": "public.pos_quote_v3(uuid,uuid,uuid,text,text,text,jsonb,integer,jsonb,uuid,uuid)",
+      "expectedReplacementCount": 3
+    },
+    {
+      "symbol": "public.read_pos_seller_workspace(uuid)",
+      "expectedReplacementCount": 1
+    }
+  ],
+  "pricingContract": "Explicit approved tenant pricing mode; unknown setup raises pos_pricing_setup_required; no seed flags or brand inference.",
+  "accessChanges": "RPC-only operational tables, safe column and scoped RLS provider inspection, bounded server payment reads; no named user grants/bootstrap seeds."
+}

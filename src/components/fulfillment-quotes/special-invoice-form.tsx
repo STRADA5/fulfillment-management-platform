@@ -1,0 +1,63 @@
+'use client';
+import {useEffect,useRef,useState,useTransition} from 'react';
+import {useRouter} from 'next/navigation';
+import {z} from 'zod';
+import {ClientQuoteSetup,QuotePriceMode,QuoteShipping} from '@/lib/fulfillment-quotes/contracts';
+import {SpecialInvoiceInput,SpecialPromotion,specialInvoicePreview,specialInvoiceSurcharge,type SpecialItem,type SpecialInvoiceState} from '@/lib/fulfillment-quotes/special-invoices';
+import {quotePriceRows,quotePricePlanLabel} from '@/lib/fulfillment-quotes/price-plans';
+import {PACK_SIZES,packLabel,type PackSize} from '@/lib/fulfillment-inventory/packs';
+import {productMoney} from '@/lib/fulfillment-inventory/add-product-contracts';
+import {issueSpecialInvoice} from '@/app/(fulfillment)/fulfillment/special-invoices/actions';
+import {QuoteProductPicker} from './product-picker';
+import {QuoteCustomerFields} from './customer-fields';
+const field='min-h-11 w-full min-w-0 rounded-lg border border-slate-600 bg-slate-950 px-3 text-slate-100';
+const button='min-h-11 rounded-lg bg-cyan-300 px-4 py-3 font-semibold text-slate-950 disabled:opacity-50';
+const money=(n:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n/100);
+export function SpecialInvoicePrint(){return <button type="button" className="min-h-11 rounded-lg border border-slate-600 px-4 print:hidden" onClick={()=>window.print()}>Print invoice</button>;}
+export function SpecialInvoiceForm({setup,actor}:{setup:z.infer<typeof ClientQuoteSetup>;actor:string}){
+ const router=useRouter(),busy=useRef(false),[pending,startTransition]=useTransition();
+ const [ready,setReady]=useState(false),[name,setName]=useState(''),[email,setEmail]=useState(''),[notes,setNotes]=useState(''),[label,setLabel]=useState(''),[kind,setKind]=useState<'two_for_one'|'fixed_bundle'>('two_for_one'),[bundle,setBundle]=useState(''),[mode,setMode]=useState<z.infer<typeof QuotePriceMode>>('retail'),[selected,setSelected]=useState(''),[pack,setPack]=useState<PackSize>(1),[qty,setQty]=useState('2'),[items,setItems]=useState<SpecialItem[]>([]),[shipping,setShipping]=useState<z.infer<typeof QuoteShipping>|''>(''),[extra,setExtra]=useState(''),[checked,setChecked]=useState(false),[review,setReview]=useState<z.infer<typeof SpecialInvoiceInput>|null>(null),[original,setOriginal]=useState<z.infer<typeof SpecialInvoiceInput>|null>(null),[state,setState]=useState<SpecialInvoiceState>({status:'idle'}),[lineError,setLineError]=useState('');
+ const storageKey=`special-invoice:${actor}:${setup.tenant_id}`;
+ useEffect(()=>{try{const saved=sessionStorage.getItem(storageKey);if(saved){const p=SpecialInvoiceInput.safeParse(JSON.parse(saved));if(p.success&&p.data.tenant===setup.tenant_id){setOriginal(p.data);setReview(p.data);setState({status:'uncertain'});}}}catch{/* No trusted persisted request. */}setReady(true);},[storageKey,setup.tenant_id]);
+ const rows=quotePriceRows(setup,mode);
+ const promotion=SpecialPromotion.safeParse(kind==='two_for_one'?{kind,label}:{kind,label,bundle_total_cents:productMoney(bundle)??0});
+ const surcharge=specialInvoiceSurcharge(extra);
+ const preview=promotion.success?specialInvoicePreview(setup,mode,items,promotion.data,shipping||undefined,surcharge??-1):null;
+ function add(){
+  const parsed=z.object({source_index:z.coerce.number().int().min(0).max(999),units_per_pack:z.enum(['1','6','10','12','100']),quantity:z.coerce.number().int().min(1).max(9999)}).safeParse({source_index:selected,units_per_pack:String(pack),quantity:qty});
+  const selectedRow=rows.find(r=>String(r.index)===selected),key=({1:'single',6:'six',10:'ten',12:'twelve',100:'hundred'}as const)[pack];
+  if(!selected||!parsed.success||!selectedRow?.row.prices[key]||items.some(i=>i.source_index===parsed.data.source_index&&i.units_per_pack===pack)||items.length>=50){setLineError('Choose an available product and package, a valid quantity, and do not add the same package twice.');return;}
+  setItems(v=>[...v,{source_index:parsed.data.source_index,units_per_pack:pack,quantity:parsed.data.quantity}]);setLineError('');
+ }
+ function prepare(){
+  if(!preview||!promotion.success||!checked){setState({status:'invalid'});return;}
+  const p=SpecialInvoiceInput.safeParse({tenant:setup.tenant_id,book:setup.book_id,version:setup.binding_version,mode,request:crypto.randomUUID(),data:{customer_name:name,customer_email:email.trim()?email.trim().toLowerCase():null,notes,reviewed:true,lines:items,promotion:promotion.data,expected_subtotal_cents:preview.subtotal_cents,expected_total_cents:preview.total_cents,...(mode==='top_tier'?{named_sheet:setup.top_tier?.reference}:{}),...(shipping?{shipping,shipping_extra_cents:surcharge??-1}:{})}});
+  if(!p.success){setState({status:'invalid'});return;}setReview(p.data);setState({status:'idle'});
+ }
+ async function save(){
+  if(!review||busy.current)return;busy.current=true;
+  try{
+   const payload=original??review;
+   // Save the request before dispatch. An uncertain retry keeps the same key.
+   try{sessionStorage.setItem(storageKey,JSON.stringify(payload));}catch{setState({status:'unavailable'});return;}
+   setOriginal(payload);const r=await issueSpecialInvoice(payload);setState(r);
+   if(r.status==='saved'&&r.receipt){sessionStorage.removeItem(storageKey);router.push(`/fulfillment/special-invoices/${r.receipt.invoice_id}?client=${setup.tenant_id}`);}
+   else if(['invalid','changed','denied'].includes(r.status)){sessionStorage.removeItem(storageKey);setOriginal(null);setReview(null);}
+  }catch{setState({status:'uncertain'});}finally{busy.current=false;}
+ }
+ return <section className="mt-6 grid min-w-0 gap-5 text-slate-100"><p className="text-sm text-slate-300">Two-for-one applies to pairs of the same selected package. Use a fixed-price bundle for different products. Every supplied item stays on the invoice, and issuing reserves the approved warehouse stock atomically.</p>
+ {review?<section className="grid gap-4 rounded-xl border border-slate-700 bg-slate-900 p-5"><h2 className="text-xl font-semibold">Review special invoice</h2><p>{review.data.customer_name} · {review.data.customer_email??'No email entered'}</p><p className="font-semibold">{review.data.promotion.label}</p><p>{review.data.promotion.kind==='two_for_one'?'Two for one':'Fixed-price bundle'} · {review.data.lines.reduce((s,l)=>s+l.quantity*l.units_per_pack,0)} individual items supplied</p><dl className="grid grid-cols-2 gap-2"><dt>Regular product subtotal</dt><dd>{money(review.data.expected_subtotal_cents)}</dd><dt>Total before tax, including selected shipping</dt><dd className="font-semibold">{money(review.data.expected_total_cents)}</dd></dl><p className="text-sm text-slate-300">Issuing creates an unpaid invoice and reserves the approved warehouse stock. Tax requires review before collection; customer acceptance and payment remain separate.</p>{original?<p role="status" className="text-amber-200">Check the original issue before creating another invoice. Its customer, quantities and special are locked.</p>:<ul className="grid gap-2 text-sm">{preview?.lines.map((l,i)=><li key={i}>{l.name} · {l.specification} · {packLabel(l.units_per_pack)} × {l.quantity} · {money(l.line_total_cents)}</li>)}</ul>}<div className="flex flex-wrap gap-3"><button type="button" className={button} disabled={!ready||pending} onClick={()=>startTransition(save)}>{pending?'Issuing and reserving…':original?'Check original invoice':'Issue unpaid invoice and reserve stock'}</button>{!original?<button type="button" className="min-h-11 rounded-lg border border-slate-600 px-4" onClick={()=>setReview(null)}>Back to edit</button>:null}</div></section>:
+ <form className="grid min-w-0 gap-4 rounded-xl border border-slate-700 bg-slate-900 p-5" onSubmit={e=>{e.preventDefault();prepare();}}><fieldset className="grid min-w-0 gap-4" disabled={!ready||pending}>
+ <QuoteCustomerFields tenant={setup.tenant_id} name={name} email={email} onName={setName} onEmail={setEmail}/>
+ <label className="grid gap-2">Special name<input className={field} required minLength={2} maxLength={120} value={label} onChange={e=>setLabel(e.target.value)} placeholder="Weekend two-for-one"/></label>
+ <div className="grid gap-4 sm:grid-cols-2"><label className="grid gap-2">Special type<select className={field} value={kind} onChange={e=>setKind(e.target.value as typeof kind)}><option value="two_for_one">Two for one - same product package</option><option value="fixed_bundle">Products for a fixed total</option></select></label><label className="grid gap-2">Starting price plan<select className={field} value={mode} disabled={items.length>0} onChange={e=>{setMode(e.target.value as typeof mode);setSelected('');}}><option value="retail">Retail</option><option value="tier_2">Tier 2</option>{setup.top_tier?<option value="top_tier">Top Tier</option>:null}</select></label></div>
+ <QuoteProductPicker key={mode} rows={rows} value={selected} onChange={setSelected}/>
+ <div className="grid gap-4 sm:grid-cols-2"><label className="grid gap-2">Package<select className={field} value={pack} onChange={e=>setPack(Number(e.target.value) as PackSize)}>{PACK_SIZES.filter(n=>{const r=rows.find(x=>String(x.index)===selected);return !r||r.row.prices[({1:'single',6:'six',10:'ten',12:'twelve',100:'hundred'}as const)[n]]!=null;}).map(n=><option key={n} value={n}>{packLabel(n)}</option>)}</select></label><label className="grid gap-2">Quantity supplied<input className={field} inputMode="numeric" value={qty} onChange={e=>setQty(e.target.value)}/></label></div>
+ <button type="button" className={button+' justify-self-start'} onClick={add}>Add product</button>{lineError?<p role="alert">{lineError}</p>:null}
+ <ul className="grid gap-2">{items.map((l,i)=><li className="rounded-lg border border-slate-700 p-3" key={i}><p>{rows.find(r=>r.index===l.source_index)?.row.name} · {packLabel(l.units_per_pack)} × {l.quantity}</p><button className="min-h-11 text-cyan-200 underline" type="button" onClick={()=>setItems(v=>v.filter((_,j)=>j!==i))}>Remove item {i+1}</button></li>)}</ul>
+ {kind==='fixed_bundle'?<label className="grid gap-2">Special product total for all selected items (USD)<input className={field} required inputMode="decimal" value={bundle} onChange={e=>setBundle(e.target.value)} placeholder="100.00"/></label>:<p className="text-sm text-slate-300">Add one product package with an even quantity: 2 supplies two and bills one; 4 supplies four and bills two.</p>}
+ <label className="grid gap-2">Shipping<select className={field} value={shipping} onChange={e=>{setShipping(e.target.value as typeof shipping);if(!e.target.value)setExtra('');}}><option value="">Pickup / no shipping</option><option value="standard">Standard - $18</option><option value="wholesale">Wholesale - $24</option><option value="standard_rural">Standard rural address - $40</option></select></label>{shipping?<label className="grid gap-2">Shipping surcharge (USD)<input className={field} inputMode="decimal" value={extra} onChange={e=>setExtra(e.target.value)}/></label>:null}
+ {preview?<div className="rounded-lg bg-slate-950 p-4"><p>{quotePricePlanLabel(mode)} product subtotal {money(preview.subtotal_cents)} · special discount {money(preview.discount_cents)}</p><p className="mt-2 font-semibold">Total before tax {money(preview.total_cents)} · {preview.physical_units} individual items</p></div>:<p className="text-sm text-slate-300">Select at least two supplied packages and a valid special. The bundle total must be positive and no higher than the regular product subtotal.</p>}
+ <label className="grid gap-2">Invoice notes (optional)<textarea className={field+' min-h-24 py-3'} maxLength={2000} value={notes} onChange={e=>setNotes(e.target.value)}/></label><label className="flex min-h-11 items-start gap-3"><input type="checkbox" required checked={checked} onChange={e=>setChecked(e.target.checked)}/>I reviewed the customer, all supplied products, quantities and the special total.</label><button className={button+' justify-self-start'} disabled={!preview}>Review invoice</button></fieldset></form>}
+ {state.status==='invalid'?<p role="alert">Check the customer, special, quantities and prices, then review again.</p>:state.status==='changed'?<p role="alert">Approved prices or the original request changed. Reload and review the current prices.</p>:state.status==='denied'?<p role="alert">Current company invoicing access and enabled invoice settings are required.</p>:state.status==='uncertain'?<p role="alert">The original invoice issue needs confirmation. Use Check original invoice; do not create a replacement yet.</p>:state.status==='unavailable'?<p role="alert">This browser cannot preserve the invoice request. Allow session storage and retry; no request was sent.</p>:null}</section>;
+}

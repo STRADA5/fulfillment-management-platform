@@ -1,0 +1,32 @@
+import {readFileSync,readdirSync} from 'node:fs';
+export const editorId=n=>`fae90000-0000-4000-8000-${String(n).padStart(12,'0')}`;
+export async function seedCompanyPriceEditor(db,options={}){
+ const id=editorId,[supplier,manager,client,sales,outsider,provider,book,clientOwner]=[1,2,3,4,5,6,7,8].map(id);
+ const value=async(sql,args=[])=>(await db.query(sql,args)).rows[0].value;
+ await db.exec(readFileSync('supabase/tests/auth-shim.sql','utf8'));
+ for(const f of readdirSync('supabase/migrations').filter(f=>f.endsWith('.sql')).sort())await db.exec(readFileSync('supabase/migrations/'+f,'utf8'));
+ for(const f of ['proposed-pricing-worksheet.sql','proposed-approved-selling-prices.sql'])await db.exec(readFileSync('supabase/'+f,'utf8'));
+ await db.exec("alter table app_private.fulfillment_selling_price_variants add column offer_kind text not null default 'standard'");
+ await db.exec(readFileSync('supabase/proposed-supplier-cost-privacy.sql','utf8'));
+ if(options.beforeEditor)await options.beforeEditor(db);
+ await db.exec(options.editorMigration??readFileSync('supabase/proposed-company-price-editor.sql','utf8'));
+ for(const u of [manager,clientOwner,sales,outsider])await db.query('insert into auth.users(id,email,email_confirmed_at)values($1,$2,now())',[u,u+'@example.test']);
+ for(const [t,slug] of [[supplier,'synthetic-supplier'],[client,'synthetic-client']])await db.query('insert into public.tenants(id,name,slug,support_email)values($1,$2,$2,$3)',[t,slug,'desk@example.test']);
+ await db.query("insert into public.fulfillment_provider_accounts(id,operator_tenant_id,account_kind,status)values($1,$2,'external','active')",[provider,supplier]);
+ await db.query("insert into public.fulfillment_provider_services(provider_id,service_key,status)values($1,'fulfillment','enabled')",[provider]);
+ await db.query("insert into public.fulfillment_provider_members(provider_id,user_id,role,created_by)values($1,$2,'provider_manager',$2)",[provider,manager]);
+ await db.query('insert into public.fulfillment_client_entitlements(client_tenant_id,activated_by)values($1,$2)',[client,manager]);
+ await db.query("insert into public.fulfillment_client_members(client_tenant_id,user_id,role,created_by)values($1,$2,'client_owner',$2),($1,$3,'salesperson',$2)",[client,clientOwner,sales]);
+ await db.query("insert into public.fulfillment_client_relationships(provider_id,client_tenant_id,requested_by,status)values($1,$2,$3,'active')",[provider,client,manager]);
+ const prices={single:1000,six:6000,ten:10000,twelve:12000},low={single:700,six:4200,ten:7000,twelve:8400};
+ const retail=[{source_code:'SYN',name:'Synthetic supply',specification:'10 mg',prices,material_prices:{six:6500,twelve:13000}},{source_code:'SYN',name:'Synthetic supply',specification:'20 mg',prices}];
+ const wholesale=[{source_code:'SYN',name:'Synthetic supply',specification:'10 mg',tier_2:low,tier_3:prices}];
+ await db.query("insert into app_private.fulfillment_selling_price_books(id,owner_tenant_id,version,retail_rows,wholesale_rows,cost_references,source_sha256,approval_reference,approved_by)values($1,$2,1,$3,$4,$5,repeat('b',64),'Synthetic approval',$6)",[book,supplier,JSON.stringify(retail),JSON.stringify(wholesale),JSON.stringify([{actual_cost_ten_cents:1000},{actual_cost_ten_cents:2000}]),manager]);
+ for(const t of [supplier,client])await db.query("insert into app_private.fulfillment_selling_price_sellers(seller_tenant_id,owner_tenant_id,book_id,status,approval_reference)values($1,$2,$3,'active','Synthetic shared book')",[t,supplier,book]);
+ await db.query("insert into app_private.fulfillment_client_selling_prices(provider_id,client_tenant_id,book_id,price_mode,updated_by)values($1,$2,$3,'tier_2',$4)",[provider,client,book,manager]);
+ const actor=async u=>{await db.exec('reset role;set role authenticated');await db.query("select set_config('request.jwt.claim.role','authenticated',false),set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:u,role:'authenticated'})]);};
+ const rule=(n,d)=>({numerator:n,denominator:d,fee_cents:0}),packRules=(p,cost)=>Object.fromEntries(Object.entries(p).map(([k,v])=>[k,v===null?null:rule(v,cost)]));
+ const change=(cost=1000)=>({retail_index:0,wholesale_index:0,retail:structuredClone(retail[0]),wholesale:structuredClone(wholesale[0]),cost_cents:cost,cost_version:0,behavior:'manual',rules:{retail:packRules(prices,cost),tier_2:packRules(low,cost),tier_3:packRules(prices,cost),materials:{six:rule(6500,cost),twelve:rule(13000,cost)}}});
+ const save=(seller,expectedBook,version,request,c)=>value('select public.save_company_price_revision($1,$2,$3,$4,$5) value',[seller,expectedBook,version,request,JSON.stringify(c)]);
+ return{supplier,manager,client,clientOwner,sales,outsider,provider,book,retail,wholesale,prices,low,value,actor,change,save};
+}

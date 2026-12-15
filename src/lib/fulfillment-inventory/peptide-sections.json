@@ -1,0 +1,894 @@
+{
+  "source_sha256": "aa6b153ab796087a4f25307e5e64841e7b14f332d6bdf0695958d47a35d31f3c",
+  "sections": [
+    {
+      "id": "weight-management",
+      "label": "Weight Management & Metabolic"
+    },
+    {
+      "id": "inflammation-repair-recovery",
+      "label": "Inflammation, Repair & Recovery"
+    },
+    {
+      "id": "longevity-cellular-health",
+      "label": "Longevity & Cellular Health"
+    },
+    {
+      "id": "energy-performance-growth",
+      "label": "Energy, Performance & Growth Signaling"
+    },
+    {
+      "id": "cognitive-mood-sleep",
+      "label": "Cognitive, Mood & Sleep"
+    },
+    {
+      "id": "reproductive-sexual-health",
+      "label": "Reproductive & Sexual Health"
+    },
+    {
+      "id": "immune-regulatory-support",
+      "label": "Immune & Regulatory Support"
+    },
+    {
+      "id": "aesthetic-cosmetic",
+      "label": "Aesthetic & Cosmetic"
+    },
+    {
+      "id": "research-support",
+      "label": "Other Research Peptides & Support"
+    },
+    {
+      "id": "blends",
+      "label": "Blends"
+    },
+    {
+      "id": "hair-regrowth-regeneration",
+      "label": "Hair Regrowth & Regeneration"
+    },
+    {
+      "id": "uncategorized",
+      "label": "Other / Uncategorized"
+    }
+  ],
+  "source_assignments": [
+    {
+      "code": "RT",
+      "name": "Retatrutide",
+      "strength": "5 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "RT",
+      "name": "Retatrutide",
+      "strength": "10 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "RT",
+      "name": "Retatrutide",
+      "strength": "15 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "RT",
+      "name": "Retatrutide",
+      "strength": "20 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "RT",
+      "name": "Retatrutide",
+      "strength": "30 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "RT",
+      "name": "Retatrutide",
+      "strength": "40 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "RT",
+      "name": "Retatrutide",
+      "strength": "50 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "RT",
+      "name": "Retatrutide",
+      "strength": "60 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "RT",
+      "name": "Retatrutide",
+      "strength": "100 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "TR",
+      "name": "Tirzepatide",
+      "strength": "5 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "TR",
+      "name": "Tirzepatide",
+      "strength": "10 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "TR",
+      "name": "Tirzepatide",
+      "strength": "15 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "TR",
+      "name": "Tirzepatide",
+      "strength": "20 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "TR",
+      "name": "Tirzepatide",
+      "strength": "30 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "TR",
+      "name": "Tirzepatide",
+      "strength": "40 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "TR",
+      "name": "Tirzepatide",
+      "strength": "50 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "TR",
+      "name": "Tirzepatide",
+      "strength": "60 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "TR",
+      "name": "Tirzepatide",
+      "strength": "100 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "TR",
+      "name": "Tirzepatide",
+      "strength": "120 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "2AD",
+      "name": "AOD9604",
+      "strength": "2 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "AOD5(AD)",
+      "name": "AOD9604",
+      "strength": "5 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "AOD10(AD)",
+      "name": "AOD9604",
+      "strength": "10 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "CGL5",
+      "name": "Cagrilintide",
+      "strength": "5 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "CGL10",
+      "name": "Cagrilintide",
+      "strength": "10 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "LC216",
+      "name": "Lipo-C",
+      "strength": "10 mL",
+      "section": "weight-management"
+    },
+    {
+      "code": "MDT10",
+      "name": "Mazdutide",
+      "strength": "10 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "SUR10",
+      "name": "Survodutide",
+      "strength": "10 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "AP2",
+      "name": "Adipotide",
+      "strength": "2 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "AP5",
+      "name": "Adipotide",
+      "strength": "5 mg",
+      "section": "weight-management"
+    },
+    {
+      "code": "CU50",
+      "name": "GHK-CU",
+      "strength": "50 mg",
+      "section": "longevity-cellular-health"
+    },
+    {
+      "code": "CU100",
+      "name": "GHK-CU",
+      "strength": "100 mg",
+      "section": "longevity-cellular-health"
+    },
+    {
+      "code": "NJ100",
+      "name": "NAD+",
+      "strength": "100 mg",
+      "section": "longevity-cellular-health"
+    },
+    {
+      "code": "NJ500",
+      "name": "NAD+",
+      "strength": "500 mg",
+      "section": "longevity-cellular-health"
+    },
+    {
+      "code": "NJ1000",
+      "name": "NAD+",
+      "strength": "1000 mg",
+      "section": "longevity-cellular-health"
+    },
+    {
+      "code": "2S10",
+      "name": "SS-31",
+      "strength": "10 mg",
+      "section": "longevity-cellular-health"
+    },
+    {
+      "code": "2S50",
+      "name": "SS-31",
+      "strength": "50 mg",
+      "section": "longevity-cellular-health"
+    },
+    {
+      "code": "EPi10(ET)",
+      "name": "Epithalon / Epitalon",
+      "strength": "10 mg",
+      "section": "longevity-cellular-health"
+    },
+    {
+      "code": "EPi50(ET)",
+      "name": "Epithalon / Epitalon",
+      "strength": "50 mg",
+      "section": "longevity-cellular-health"
+    },
+    {
+      "code": "AICAR",
+      "name": "AICAR",
+      "strength": "50 mg",
+      "section": "longevity-cellular-health"
+    },
+    {
+      "code": "MS10",
+      "name": "MOTS-C (Human)",
+      "strength": "10 mg",
+      "section": "longevity-cellular-health"
+    },
+    {
+      "code": "MS20",
+      "name": "MOTS-C (Human)",
+      "strength": "20 mg",
+      "section": "longevity-cellular-health"
+    },
+    {
+      "code": "MS40",
+      "name": "MOTS-C (Human)",
+      "strength": "40 mg",
+      "section": "longevity-cellular-health"
+    },
+    {
+      "code": "GTT600",
+      "name": "Glutathione",
+      "strength": "600 mg",
+      "section": "longevity-cellular-health"
+    },
+    {
+      "code": "GTT1200",
+      "name": "Glutathione",
+      "strength": "1200 mg",
+      "section": "longevity-cellular-health"
+    },
+    {
+      "code": "IPA2(IP)",
+      "name": "Ipamorelin",
+      "strength": "2 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "IPA5(IP)",
+      "name": "Ipamorelin",
+      "strength": "5 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "IPA10(IP)",
+      "name": "Ipamorelin",
+      "strength": "10 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "TSM2",
+      "name": "Tesamorelin",
+      "strength": "2 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "TSM5",
+      "name": "Tesamorelin",
+      "strength": "5 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "TSM10",
+      "name": "Tesamorelin",
+      "strength": "10 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "CND2",
+      "name": "CJC-1295 without DAC",
+      "strength": "2 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "CND5",
+      "name": "CJC-1295 without DAC",
+      "strength": "5 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "CND10",
+      "name": "CJC-1295 without DAC",
+      "strength": "10 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "CD2",
+      "name": "CJC-1295 with DAC",
+      "strength": "2 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "CD5",
+      "name": "CJC-1295 with DAC",
+      "strength": "10 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "H10",
+      "name": "HGH 191AA (Somatropin)",
+      "strength": "10 IU",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "H12",
+      "name": "HGH 191AA (Somatropin)",
+      "strength": "12 IU",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "H24",
+      "name": "HGH 191AA (Somatropin)",
+      "strength": "24 IU",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "H36",
+      "name": "HGH 191AA (Somatropin)",
+      "strength": "36 IU",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "B-12",
+      "name": "B-12",
+      "strength": "10 mL",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "SMO5",
+      "name": "Sermorelin",
+      "strength": "5 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "SMO10",
+      "name": "Sermorelin",
+      "strength": "10 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "IG01",
+      "name": "IGF-1 LR3",
+      "strength": "0.1 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "IG1",
+      "name": "IGF-1 LR3",
+      "strength": "1 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "5AM",
+      "name": "5-Amino-1MQ",
+      "strength": "5 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "HX2",
+      "name": "Hexarelin Acetate",
+      "strength": "2 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "HX5",
+      "name": "Hexarelin Acetate",
+      "strength": "5 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "G25",
+      "name": "GHRP-2 Acetate",
+      "strength": "5 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "G210",
+      "name": "GHRP-2 Acetate",
+      "strength": "10 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "G65",
+      "name": "GHRP-6 Acetate",
+      "strength": "5 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "G610",
+      "name": "GHRP-6 Acetate",
+      "strength": "10 mg",
+      "section": "energy-performance-growth"
+    },
+    {
+      "code": "KPV5",
+      "name": "KPV",
+      "strength": "5 mg",
+      "section": "inflammation-repair-recovery"
+    },
+    {
+      "code": "KPV10",
+      "name": "KPV",
+      "strength": "10 mg",
+      "section": "inflammation-repair-recovery"
+    },
+    {
+      "code": "TB2(BT)",
+      "name": "TB-500 (Thymosin B4 Acetate)",
+      "strength": "2 mg",
+      "section": "inflammation-repair-recovery"
+    },
+    {
+      "code": "TB5(BT)",
+      "name": "TB-500 (Thymosin B4 Acetate)",
+      "strength": "5 mg",
+      "section": "inflammation-repair-recovery"
+    },
+    {
+      "code": "TB10(BT)",
+      "name": "TB-500 (Thymosin B4 Acetate)",
+      "strength": "10 mg",
+      "section": "inflammation-repair-recovery"
+    },
+    {
+      "code": "BC5",
+      "name": "BPC-157",
+      "strength": "5 mg",
+      "section": "inflammation-repair-recovery"
+    },
+    {
+      "code": "BC10",
+      "name": "BPC-157",
+      "strength": "10 mg",
+      "section": "inflammation-repair-recovery"
+    },
+    {
+      "code": "RA10",
+      "name": "ARA-290",
+      "strength": "10 mg",
+      "section": "inflammation-repair-recovery"
+    },
+    {
+      "code": "DR5",
+      "name": "Dermorphin",
+      "strength": "5 mg",
+      "section": "inflammation-repair-recovery"
+    },
+    {
+      "code": "SK5",
+      "name": "Selank",
+      "strength": "5 mg",
+      "section": "cognitive-mood-sleep"
+    },
+    {
+      "code": "SK10",
+      "name": "Selank",
+      "strength": "10 mg",
+      "section": "cognitive-mood-sleep"
+    },
+    {
+      "code": "SX5",
+      "name": "Semax",
+      "strength": "5 mg",
+      "section": "cognitive-mood-sleep"
+    },
+    {
+      "code": "SX10",
+      "name": "Semax",
+      "strength": "10 mg",
+      "section": "cognitive-mood-sleep"
+    },
+    {
+      "code": "NP8 10",
+      "name": "Snap-8",
+      "strength": "10 mg",
+      "section": "cognitive-mood-sleep"
+    },
+    {
+      "code": "DS2",
+      "name": "DSIP",
+      "strength": "2 mg",
+      "section": "cognitive-mood-sleep"
+    },
+    {
+      "code": "DS5",
+      "name": "DSIP",
+      "strength": "5 mg",
+      "section": "cognitive-mood-sleep"
+    },
+    {
+      "code": "DS10",
+      "name": "DSIP",
+      "strength": "10 mg",
+      "section": "cognitive-mood-sleep"
+    },
+    {
+      "code": "P41",
+      "name": "PT-141",
+      "strength": "10 mg",
+      "section": "reproductive-sexual-health"
+    },
+    {
+      "code": "KS5",
+      "name": "Kisspeptin-10",
+      "strength": "5 mg",
+      "section": "reproductive-sexual-health"
+    },
+    {
+      "code": "KS10",
+      "name": "Kisspeptin-10",
+      "strength": "10 mg",
+      "section": "reproductive-sexual-health"
+    },
+    {
+      "code": "G75",
+      "name": "HMG",
+      "strength": "75 IU",
+      "section": "reproductive-sexual-health"
+    },
+    {
+      "code": "GND2",
+      "name": "Gonadorelin Acetate",
+      "strength": "2 mg",
+      "section": "reproductive-sexual-health"
+    },
+    {
+      "code": "OT2",
+      "name": "Oxytocin Acetate",
+      "strength": "2 mg",
+      "section": "reproductive-sexual-health"
+    },
+    {
+      "code": "OT5",
+      "name": "Oxytocin Acetate",
+      "strength": "5 mg",
+      "section": "reproductive-sexual-health"
+    },
+    {
+      "code": "TA5",
+      "name": "Thymosin Alpha-1",
+      "strength": "5 mg",
+      "section": "immune-regulatory-support"
+    },
+    {
+      "code": "THY-1/TA10",
+      "name": "Thymosin Alpha-1",
+      "strength": "10 mg",
+      "section": "immune-regulatory-support"
+    },
+    {
+      "code": "TY10",
+      "name": "Thymalin",
+      "strength": "10 mg",
+      "section": "immune-regulatory-support"
+    },
+    {
+      "code": "ML10",
+      "name": "Melanotan II",
+      "strength": "10 mg",
+      "section": "aesthetic-cosmetic"
+    },
+    {
+      "code": "MT1",
+      "name": "Melanotan I",
+      "strength": "10 mg",
+      "section": "aesthetic-cosmetic"
+    },
+    {
+      "code": "LB",
+      "name": "Lemon Bottle",
+      "strength": "10 mL",
+      "section": "aesthetic-cosmetic"
+    },
+    {
+      "code": "BAC",
+      "name": "Bacteriostatic Water 0.9% Benzyl Alcohol",
+      "strength": "3 mL",
+      "section": "research-support"
+    },
+    {
+      "code": "BC2",
+      "name": "Acetate",
+      "strength": "2 mg",
+      "section": "research-support"
+    },
+    {
+      "code": "10AM",
+      "name": "10-Amino-1MQ",
+      "strength": "10 mg",
+      "section": "research-support"
+    },
+    {
+      "code": "LC600",
+      "name": "L-Carnitine",
+      "strength": "600 mg / 10 mL",
+      "section": "research-support"
+    },
+    {
+      "code": "LC1200",
+      "name": "L-Carnitine",
+      "strength": "1200 mg / 10 mL",
+      "section": "research-support"
+    },
+    {
+      "code": "LC526",
+      "name": "LC526",
+      "strength": "10 mL",
+      "section": "research-support"
+    },
+    {
+      "code": "BB10",
+      "name": "BPC-157 5 mg + TB-500 5 mg",
+      "strength": "10 mg",
+      "section": "blends"
+    },
+    {
+      "code": "BB20",
+      "name": "BPC-157 10 mg + TB-500 10 mg",
+      "strength": "20 mg",
+      "section": "blends"
+    },
+    {
+      "code": "GLOW70",
+      "name": "BPC-157 10 mg + GHK-CU 50 mg + TB-500 10 mg",
+      "strength": "70 mg",
+      "section": "blends"
+    },
+    {
+      "code": "KLOW80",
+      "name": "BPC-157 10 mg + GHK-CU 50 mg + TB-500 10 mg + KPV 10 mg",
+      "strength": "80 mg",
+      "section": "blends"
+    },
+    {
+      "code": "CP10",
+      "name": "CJC-1295 without DAC 5 mg + Ipamorelin 5 mg",
+      "strength": "10 mg",
+      "section": "blends"
+    },
+    {
+      "code": "CS10",
+      "name": "Cagrilintide 5 mg + Semaglutide 5 mg",
+      "strength": "10 mg",
+      "section": "blends"
+    },
+    {
+      "code": "TI10",
+      "name": "Tesamorelin 5 mg + Ipamorelin 5 mg",
+      "strength": "10 mg",
+      "section": "blends"
+    },
+    {
+      "code": "TI13",
+      "name": "Tesamorelin 10 mg + Ipamorelin 3 mg",
+      "strength": "13 mg",
+      "section": "blends"
+    },
+    {
+      "code": "TI16",
+      "name": "Tesamorelin 13 mg + Ipamorelin 3 mg",
+      "strength": "16 mg",
+      "section": "blends"
+    },
+    {
+      "code": "TI30",
+      "name": "Tesamorelin 20 mg + Ipamorelin 10 mg",
+      "strength": "30 mg",
+      "section": "blends"
+    },
+    {
+      "code": "SSM40",
+      "name": "SS-31 20 mg + MOTS-C 20 mg",
+      "strength": "40 mg",
+      "section": "blends"
+    },
+    {
+      "code": "RET60",
+      "name": "Retatrutide 20 mg + Tirzepatide 40 mg",
+      "strength": "60 mg",
+      "section": "blends"
+    },
+    {
+      "code": "RC10",
+      "name": "Retatrutide 5 mg + Cagrilintide 5 mg",
+      "strength": "10 mg",
+      "section": "blends"
+    },
+    {
+      "code": "XS10",
+      "name": "Semax 5 mg + Selank 5 mg",
+      "strength": "10 mg",
+      "section": "blends"
+    },
+    {
+      "code": "XS20",
+      "name": "Semax 10 mg + Selank 10 mg",
+      "strength": "20 mg",
+      "section": "blends"
+    },
+    {
+      "code": "CK60",
+      "name": "GHK-CU 50 mg + KPV 10 mg",
+      "strength": "60 mg",
+      "section": "blends"
+    },
+    {
+      "code": "CK110",
+      "name": "GHK-CU 100 mg + KPV 10 mg",
+      "strength": "110 mg",
+      "section": "blends"
+    }
+  ],
+  "names": {
+    "retatrutide": "weight-management",
+    "tirzepatide": "weight-management",
+    "aod9604": "weight-management",
+    "cagrilintide": "weight-management",
+    "lipoc": "weight-management",
+    "mazdutide": "weight-management",
+    "survodutide": "weight-management",
+    "adipotide": "weight-management",
+    "ghkcu": "longevity-cellular-health",
+    "nad": "longevity-cellular-health",
+    "ss31": "longevity-cellular-health",
+    "epithalonepitalon": "longevity-cellular-health",
+    "aicar": "longevity-cellular-health",
+    "motschuman": "longevity-cellular-health",
+    "glutathione": "longevity-cellular-health",
+    "ipamorelin": "energy-performance-growth",
+    "tesamorelin": "energy-performance-growth",
+    "cjc1295withoutdac": "energy-performance-growth",
+    "cjc1295withdac": "energy-performance-growth",
+    "hgh191aasomatropin": "energy-performance-growth",
+    "b12": "energy-performance-growth",
+    "sermorelin": "energy-performance-growth",
+    "igf1lr3": "energy-performance-growth",
+    "5amino1mq": "energy-performance-growth",
+    "hexarelinacetate": "energy-performance-growth",
+    "ghrp2acetate": "energy-performance-growth",
+    "ghrp6acetate": "energy-performance-growth",
+    "kpv": "inflammation-repair-recovery",
+    "tb500thymosinb4acetate": "inflammation-repair-recovery",
+    "bpc157": "inflammation-repair-recovery",
+    "ara290": "inflammation-repair-recovery",
+    "dermorphin": "inflammation-repair-recovery",
+    "selank": "cognitive-mood-sleep",
+    "semax": "cognitive-mood-sleep",
+    "snap8": "cognitive-mood-sleep",
+    "dsip": "cognitive-mood-sleep",
+    "pt141": "reproductive-sexual-health",
+    "kisspeptin10": "reproductive-sexual-health",
+    "hmg": "reproductive-sexual-health",
+    "gonadorelinacetate": "reproductive-sexual-health",
+    "oxytocinacetate": "reproductive-sexual-health",
+    "thymosinalpha1": "immune-regulatory-support",
+    "thymalin": "immune-regulatory-support",
+    "melanotanii": "aesthetic-cosmetic",
+    "melanotani": "aesthetic-cosmetic",
+    "lemonbottle": "aesthetic-cosmetic",
+    "bacteriostaticwater09benzylalcohol": "research-support",
+    "acetate": "research-support",
+    "10amino1mq": "research-support",
+    "lcarnitine": "research-support",
+    "lc526": "research-support",
+    "bpc1575mgtb5005mg": "blends",
+    "bpc15710mgtb50010mg": "blends",
+    "bpc15710mgghkcu50mgtb50010mg": "blends",
+    "bpc15710mgghkcu50mgtb50010mgkpv10mg": "blends",
+    "cjc1295withoutdac5mgipamorelin5mg": "blends",
+    "cagrilintide5mgsemaglutide5mg": "blends",
+    "tesamorelin5mgipamorelin5mg": "blends",
+    "tesamorelin10mgipamorelin3mg": "blends",
+    "tesamorelin13mgipamorelin3mg": "blends",
+    "tesamorelin20mgipamorelin10mg": "blends",
+    "ss3120mgmotsc20mg": "blends",
+    "retatrutide20mgtirzepatide40mg": "blends",
+    "retatrutide5mgcagrilintide5mg": "blends",
+    "semax5mgselank5mg": "blends",
+    "semax10mgselank10mg": "blends",
+    "ghkcu50mgkpv10mg": "blends",
+    "ghkcu100mgkpv10mg": "blends",
+    "semaglutide": "weight-management",
+    "eloralintide": "weight-management",
+    "eloralinitide": "weight-management",
+    "cagrilinitide": "weight-management",
+    "ara290cibinetide": "inflammation-repair-recovery",
+    "lysineprolinevalinekpv": "inflammation-repair-recovery",
+    "motsc": "longevity-cellular-health",
+    "epithlon": "longevity-cellular-health",
+    "epithalon": "longevity-cellular-health",
+    "epitalon": "longevity-cellular-health",
+    "cjc1295nodac": "energy-performance-growth",
+    "sermorelinactetate": "energy-performance-growth",
+    "melanotano1": "aesthetic-cosmetic",
+    "melanotano2": "aesthetic-cosmetic",
+    "bac": "research-support",
+    "wolverinestackbpc1575mgtb5005mg": "blends",
+    "wolverinestackbpc15710mgtb50010mg": "blends",
+    "cjc1295nodac5mgipa5mg": "blends",
+    "bpc15710mgghkco50mgtb500": "blends",
+    "cu50tb10bc10kpv10": "blends",
+    "retatrutide20mgtrizepatide40mg": "blends"
+  },
+  "overrides": [
+    "Cagrilintide and Eloralintide, including named blends: Weight Management & Metabolic"
+  ],
+  "notes": "Navigation grouping only; prices, tax, compliance, stock and invoices stay separate."
+}

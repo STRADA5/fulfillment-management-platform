@@ -1,0 +1,3570 @@
+{
+  "sourceCommit": "a390fd8a06061d85e948cb9a201c3664685d886c",
+  "tables": [
+    "audit_logs",
+    "batches",
+    "bulk_buyer_accounts",
+    "bulk_buyer_audit",
+    "bulk_buyer_catalog",
+    "bulk_buyer_members",
+    "bulk_buyer_orders",
+    "bulk_buyer_portals",
+    "bulk_warehouse_members",
+    "customer_addresses",
+    "customers",
+    "discount_codes",
+    "email_campaigns",
+    "email_events",
+    "email_segments",
+    "email_template_versions",
+    "email_templates",
+    "fulfillment_access_audit",
+    "fulfillment_access_request_receipts",
+    "fulfillment_client_entitlements",
+    "fulfillment_client_members",
+    "fulfillment_client_purchasing_links",
+    "fulfillment_client_relationships",
+    "fulfillment_client_services",
+    "fulfillment_linked_order_events",
+    "fulfillment_linked_orders",
+    "fulfillment_location_addresses",
+    "fulfillment_location_assignments",
+    "fulfillment_locations",
+    "fulfillment_order_obligations",
+    "fulfillment_order_split_groups",
+    "fulfillment_order_split_members",
+    "fulfillment_provider_accounts",
+    "fulfillment_provider_export_requests",
+    "fulfillment_provider_members",
+    "fulfillment_provider_onboarding",
+    "fulfillment_provider_profiles",
+    "fulfillment_provider_recovery_events",
+    "fulfillment_provider_services",
+    "fulfillment_provider_software_entitlements",
+    "fulfillment_provider_support_cases",
+    "fulfillment_return_lines",
+    "fulfillment_returns",
+    "fulfillment_sku_mappings",
+    "fulfillment_staff_invitations",
+    "fulfillment_stock_balances",
+    "fulfillment_stock_ledger",
+    "fulfillment_transfer_events",
+    "fulfillment_transfer_lines",
+    "fulfillment_transfers",
+    "fulfillment_user_codes",
+    "inventory_automation_settings",
+    "marketing_templates",
+    "order_inventory_reservations",
+    "order_items",
+    "order_payment_records",
+    "order_payment_review_holds",
+    "order_status_events",
+    "orders",
+    "payment_provider_secrets",
+    "payment_providers",
+    "payment_transaction_reconciliation_proofs",
+    "payment_transactions",
+    "platform_managed_fulfillment_documents",
+    "platform_members",
+    "pos_cash_events",
+    "pos_hardware_capabilities",
+    "pos_hardware_payment_attempts",
+    "pos_hardware_payment_events",
+    "pos_organization_tier_prices",
+    "pos_payment_attempts",
+    "pos_payment_events",
+    "pos_payment_links",
+    "pos_quote_lines",
+    "pos_quotes",
+    "pos_reader_registrations",
+    "pos_refund_attempts",
+    "pos_register_assignments",
+    "pos_register_sessions",
+    "pos_registers",
+    "pos_returns",
+    "pos_sale_lines",
+    "pos_sales",
+    "pos_tax_coverages",
+    "product_categories",
+    "product_images",
+    "product_variants",
+    "products",
+    "profiles",
+    "shipment_events",
+    "shipments",
+    "stripe_financial_events",
+    "tenant_email_brand_profiles",
+    "tenant_email_provider_connections",
+    "tenant_fulfillment_rate_cards",
+    "tenant_fulfillment_requests",
+    "tenant_managed_fulfillment_addenda",
+    "tenant_managed_fulfillment_programs",
+    "tenant_managed_fulfillment_work_orders",
+    "tenant_members",
+    "tenant_package_presets",
+    "tenant_service_agreements",
+    "tenants",
+    "webhook_events"
+  ],
+  "publicRoots": [
+    "app_private.apply_fulfillment_stock_delta",
+    "app_private.assign_fulfillment_user_code",
+    "app_private.begin_fulfillment_access_request",
+    "app_private.can_manage_fulfillment_client_staff",
+    "app_private.can_operate_pos_register",
+    "app_private.can_work_fulfillment_location",
+    "app_private.consume_pos_quote",
+    "app_private.disable_revoked_fulfillment_purchasing_link",
+    "app_private.enforce_fulfillment_client_staff_limit",
+    "app_private.enforce_pos_organization_pricing",
+    "app_private.ensure_fulfillment_user_code",
+    "app_private.finish_fulfillment_access_request",
+    "app_private.fulfillment_role_capabilities",
+    "app_private.fulfillment_source_matches_order",
+    "app_private.has_fulfillment_client_capability",
+    "app_private.has_fulfillment_provider_capability",
+    "app_private.is_direct_tenant_owner",
+    "app_private.is_fulfillment_client_manager",
+    "app_private.is_fulfillment_platform_admin",
+    "app_private.is_fulfillment_provider_manager",
+    "app_private.pos_tier_line_total",
+    "app_private.reject_fulfillment_immutable_change",
+    "app_private.require_active_fulfillment_relationship",
+    "app_private.require_fulfillment_actor",
+    "app_private.require_fulfillment_workspace",
+    "app_private.validate_fulfillment_stock_location",
+    "public.accept_fulfillment_client_relationship",
+    "public.accept_fulfillment_staff_invitation",
+    "public.activate_pos_reader_registration",
+    "public.assign_pos_register",
+    "public.attach_pos_hardware_checkout",
+    "public.attach_pos_payment_link",
+    "public.begin_pos_hardware_sale",
+    "public.begin_pos_online_sale",
+    "public.close_pos_register_session",
+    "public.complete_fulfillment_provider_export",
+    "public.complete_pos_cash_sale",
+    "public.configure_fulfillment_provider_profile",
+    "public.configure_pos_hardware_capability",
+    "public.configure_pos_tax_coverage",
+    "public.create_fulfillment_location",
+    "public.create_pos_register",
+    "public.decide_fulfillment_sku_mapping",
+    "public.dispatch_fulfillment_transfer",
+    "public.initialize_fulfillment_batch_stock",
+    "public.invite_fulfillment_staff",
+    "public.invite_fulfillment_staff_v2",
+    "public.is_fulfillment_invitation_email_eligible",
+    "public.link_fulfillment_order_workflow",
+    "public.link_fulfillment_purchasing_account",
+    "public.list_fulfillment_access_contexts",
+    "public.list_fulfillment_admin_overview",
+    "public.list_fulfillment_pending_invitations",
+    "public.list_fulfillment_pending_relationships",
+    "public.list_fulfillment_workspaces",
+    "public.manage_bulk_buyer",
+    "public.open_fulfillment_provider_support_case",
+    "public.open_pos_register_session",
+    "public.pos_quote_v1",
+    "public.pos_quote_v2",
+    "public.pos_quote_v3",
+    "public.process_stripe_financial_event",
+    "public.process_verified_payment_webhook",
+    "public.propose_fulfillment_sku_mapping",
+    "public.read_fulfillment_access_management",
+    "public.read_fulfillment_inventory_configuration",
+    "public.read_fulfillment_linked_orders",
+    "public.read_fulfillment_operations",
+    "public.read_fulfillment_operations_v2",
+    "public.read_fulfillment_packing_sheet",
+    "public.read_fulfillment_provider_readiness",
+    "public.read_fulfillment_stock_workspace",
+    "public.read_fulfillment_workspace_profile",
+    "public.read_my_fulfillment_user_code",
+    "public.read_pos_hardware_workspace",
+    "public.read_pos_seller_workspace",
+    "public.read_pos_seller_workspace_v2",
+    "public.read_pos_workspace",
+    "public.receive_fulfillment_return",
+    "public.receive_fulfillment_transfer",
+    "public.reconcile_pos_hardware_attempt",
+    "public.reconcile_pos_payment_attempt",
+    "public.record_bulk_warehouse_shipment",
+    "public.record_fulfillment_link_cancellation",
+    "public.record_fulfillment_provider_recovery_event",
+    "public.record_fulfillment_tracking",
+    "public.register_fulfillment_order_split",
+    "public.register_fulfillment_provider",
+    "public.request_fulfillment_client_relationship",
+    "public.request_fulfillment_provider_export",
+    "public.request_fulfillment_transfer",
+    "public.request_pos_refund",
+    "public.review_fulfillment_provider_readiness",
+    "public.revoke_fulfillment_client_relationship",
+    "public.revoke_fulfillment_staff_invitation",
+    "public.revoke_oauth_payment_provider",
+    "public.set_fulfillment_location_assignment",
+    "public.set_fulfillment_provider_software_entitlement",
+    "public.set_fulfillment_provider_status",
+    "public.set_fulfillment_staff_status",
+    "public.transfer_fulfillment_client_ownership",
+    "public.update_fulfillment_workspace_profile"
+  ],
+  "statements": [
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "profiles"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "tenant_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "product_categories"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "products"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "product_variants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "product_images"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "batches"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "customers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "customer_addresses"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "order_items"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "order_status_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "shipments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "shipment_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "payment_providers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "email_templates"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "audit_logs"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "webhook_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "tenant_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "tenant_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "product_categories"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "products"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "product_variants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "product_images"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "batches"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "customers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "order_items"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "shipments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "audit_logs"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260626215422_phase_2_core_schema.sql",
+      "table": "webhook_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260628154000_growth_marketing_discounts_education.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260628154000_growth_marketing_discounts_education.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260628154000_growth_marketing_discounts_education.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260628154000_growth_marketing_discounts_education.sql",
+      "table": "email_segments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260628154000_growth_marketing_discounts_education.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260628154000_growth_marketing_discounts_education.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260628154000_growth_marketing_discounts_education.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260628154000_growth_marketing_discounts_education.sql",
+      "table": "email_segments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260628154000_growth_marketing_discounts_education.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260628193000_tenant_plan_entitlements.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260628193000_tenant_plan_entitlements.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260630001000_platform_members.sql",
+      "table": "platform_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260630001000_platform_members.sql",
+      "table": "platform_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260630001000_platform_members.sql",
+      "table": "platform_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260630104500_remove_launch_plan_pricing.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260630104500_remove_launch_plan_pricing.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260630104500_remove_launch_plan_pricing.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260701170000_tenant_payment_processors.sql",
+      "table": "payment_providers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260701170000_tenant_payment_processors.sql",
+      "table": "payment_providers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260701170000_tenant_payment_processors.sql",
+      "table": "payment_providers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260701170000_tenant_payment_processors.sql",
+      "table": "payment_providers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260701170000_tenant_payment_processors.sql",
+      "table": "payment_provider_secrets"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260701170000_tenant_payment_processors.sql",
+      "table": "payment_provider_secrets"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260701170000_tenant_payment_processors.sql",
+      "table": "payment_provider_secrets"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260706160000_customer_accounts.sql",
+      "table": "customers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260706160000_customer_accounts.sql",
+      "table": "customers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260709183000_tenant_shippo_api_keys.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260709183000_tenant_shippo_api_keys.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260709222303_tenant_flat_rate_shipping.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260710013507_inventory_automation.sql",
+      "table": "inventory_automation_settings"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260710013507_inventory_automation.sql",
+      "table": "inventory_automation_settings"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260710105824_fulfillment_distribution_packages.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260710105824_fulfillment_distribution_packages.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260710105824_fulfillment_distribution_packages.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260710105824_fulfillment_distribution_packages.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260710105824_fulfillment_distribution_packages.sql",
+      "table": "tenant_fulfillment_requests"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260710105824_fulfillment_distribution_packages.sql",
+      "table": "tenant_fulfillment_requests"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260710105824_fulfillment_distribution_packages.sql",
+      "table": "tenant_fulfillment_requests"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260710105824_fulfillment_distribution_packages.sql",
+      "table": "tenant_fulfillment_requests"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260710105824_fulfillment_distribution_packages.sql",
+      "table": "tenant_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260710105824_fulfillment_distribution_packages.sql",
+      "table": "tenant_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260710105824_fulfillment_distribution_packages.sql",
+      "table": "tenant_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260710105824_fulfillment_distribution_packages.sql",
+      "table": "tenant_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260710105824_fulfillment_distribution_packages.sql",
+      "table": "tenant_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260710105824_fulfillment_distribution_packages.sql",
+      "table": "tenant_fulfillment_requests"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260710105824_fulfillment_distribution_packages.sql",
+      "table": "tenant_fulfillment_requests"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260710190356_customer_account_owned_access.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711011323_time_bound_platform_support_access.sql",
+      "table": "tenant_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711011323_time_bound_platform_support_access.sql",
+      "table": "tenant_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711011323_time_bound_platform_support_access.sql",
+      "table": "tenant_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711011323_time_bound_platform_support_access.sql",
+      "table": "tenant_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711170946_harden_payment_webhook_processing.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711170946_harden_payment_webhook_processing.sql",
+      "table": "webhook_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711174511_atomic_storefront_checkout_and_paid_fulfillment.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711174511_atomic_storefront_checkout_and_paid_fulfillment.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711174511_atomic_storefront_checkout_and_paid_fulfillment.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711174511_atomic_storefront_checkout_and_paid_fulfillment.sql",
+      "table": "order_inventory_reservations"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711174511_atomic_storefront_checkout_and_paid_fulfillment.sql",
+      "table": "order_inventory_reservations"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711174511_atomic_storefront_checkout_and_paid_fulfillment.sql",
+      "table": "order_inventory_reservations"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "payment_providers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "payment_providers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "customers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "products"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "product_variants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "batches"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "email_templates"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "payment_providers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "customer_addresses"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "order_items"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "order_status_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "shipments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "payment_provider_secrets"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711191156_harden_tenant_payment_methods_and_webhooks.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711202026_harden_operations_integrity.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711202026_harden_operations_integrity.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711202026_harden_operations_integrity.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711202026_harden_operations_integrity.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711202026_harden_operations_integrity.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711202026_harden_operations_integrity.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711202026_harden_operations_integrity.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711202026_harden_operations_integrity.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711202026_harden_operations_integrity.sql",
+      "table": "payment_providers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "customers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_segments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_templates"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711224155_harden_email_campaign_delivery_status.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "customers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "products"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "product_variants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "batches"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "customer_addresses"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "customer_addresses"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "order_items"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "order_items"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "order_items"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "order_items"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "order_items"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "order_status_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "order_status_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "shipments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260711231817_atomic_checkout_discount_redemption.sql",
+      "table": "shipments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260712000735_harden_growth_rls_and_automation_claims.sql",
+      "table": "products"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260712000735_harden_growth_rls_and_automation_claims.sql",
+      "table": "inventory_automation_settings"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260712000735_harden_growth_rls_and_automation_claims.sql",
+      "table": "inventory_automation_settings"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260712000735_harden_growth_rls_and_automation_claims.sql",
+      "table": "inventory_automation_settings"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260712000735_harden_growth_rls_and_automation_claims.sql",
+      "table": "inventory_automation_settings"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260712000735_harden_growth_rls_and_automation_claims.sql",
+      "table": "customers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260712004543_awaiting_payment_reminder_automation.sql",
+      "table": "payment_providers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260712004543_awaiting_payment_reminder_automation.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260712004543_awaiting_payment_reminder_automation.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260712004543_awaiting_payment_reminder_automation.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260712004543_awaiting_payment_reminder_automation.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260712004543_awaiting_payment_reminder_automation.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260712004543_awaiting_payment_reminder_automation.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260712012129_order_operations_alerts.sql",
+      "table": "order_status_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260712012302_harden_account_settings_billing_access.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260713170000_restore_email_finalizer_compatibility.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260713170000_restore_email_finalizer_compatibility.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260713175236_tenant_resend_domain_credentials.sql",
+      "table": "tenant_email_provider_connections"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260713175236_tenant_resend_domain_credentials.sql",
+      "table": "tenant_email_provider_connections"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260713175236_tenant_resend_domain_credentials.sql",
+      "table": "tenant_email_provider_connections"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260713190000_restore_tenant_billing_grace_column.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260714023339_repair_inventory_automation_claims.sql",
+      "table": "products"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260714023339_repair_inventory_automation_claims.sql",
+      "table": "inventory_automation_settings"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260714023339_repair_inventory_automation_claims.sql",
+      "table": "inventory_automation_settings"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260714023339_repair_inventory_automation_claims.sql",
+      "table": "inventory_automation_settings"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260714023339_repair_inventory_automation_claims.sql",
+      "table": "inventory_automation_settings"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260714203000_shippo_dashboard_labels.sql",
+      "table": "shipments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260714203000_shippo_dashboard_labels.sql",
+      "table": "shipments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260714203000_shippo_dashboard_labels.sql",
+      "table": "shipments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260714210951_add_shipment_update_email_idempotency.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260716200950_add_stripe_direct_staging_provider.sql",
+      "table": "payment_providers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260716200950_add_stripe_direct_staging_provider.sql",
+      "table": "payment_providers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260717023912_atomic_catalog_deletion.sql",
+      "table": "order_inventory_reservations"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260717040447_harden_stripe_direct_staging_scope.sql",
+      "table": "payment_providers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260717040447_harden_stripe_direct_staging_scope.sql",
+      "table": "payment_providers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260717041723_add_local_pickup_fulfillment.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260717070000_allow_verified_stripe_direct_live_checkout.sql",
+      "table": "payment_providers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260717070000_allow_verified_stripe_direct_live_checkout.sql",
+      "table": "payment_providers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260717070000_allow_verified_stripe_direct_live_checkout.sql",
+      "table": "payment_providers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260718165852_repair_order_automation_contract.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260718165852_repair_order_automation_contract.sql",
+      "table": "order_status_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260718165852_repair_order_automation_contract.sql",
+      "table": "order_status_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "customers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_segments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_templates"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719155960_reconcile_email_campaign_delivery_schema.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719200000_reconcile_fulfillment_distribution_packages.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719200000_reconcile_fulfillment_distribution_packages.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719200000_reconcile_fulfillment_distribution_packages.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719200000_reconcile_fulfillment_distribution_packages.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719200000_reconcile_fulfillment_distribution_packages.sql",
+      "table": "tenant_fulfillment_requests"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719200000_reconcile_fulfillment_distribution_packages.sql",
+      "table": "tenant_fulfillment_requests"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719200000_reconcile_fulfillment_distribution_packages.sql",
+      "table": "tenant_fulfillment_requests"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719200000_reconcile_fulfillment_distribution_packages.sql",
+      "table": "tenant_fulfillment_requests"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719200000_reconcile_fulfillment_distribution_packages.sql",
+      "table": "tenant_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719200000_reconcile_fulfillment_distribution_packages.sql",
+      "table": "tenant_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719200000_reconcile_fulfillment_distribution_packages.sql",
+      "table": "tenant_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719200000_reconcile_fulfillment_distribution_packages.sql",
+      "table": "tenant_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719200000_reconcile_fulfillment_distribution_packages.sql",
+      "table": "tenant_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719200000_reconcile_fulfillment_distribution_packages.sql",
+      "table": "tenant_fulfillment_requests"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719200000_reconcile_fulfillment_distribution_packages.sql",
+      "table": "tenant_fulfillment_requests"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260719233958_payment_oauth_v2_atomic_commit.sql",
+      "table": "payment_providers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260720180000_fulfillment_usage_ledger_foundation.sql",
+      "table": "tenant_fulfillment_requests"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260720180000_fulfillment_usage_ledger_foundation.sql",
+      "table": "tenant_fulfillment_requests"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260720180000_fulfillment_usage_ledger_foundation.sql",
+      "table": "order_items"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260720180000_fulfillment_usage_ledger_foundation.sql",
+      "table": "shipments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260720180000_fulfillment_usage_ledger_foundation.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260720180000_fulfillment_usage_ledger_foundation.sql",
+      "table": "webhook_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260720180000_fulfillment_usage_ledger_foundation.sql",
+      "table": "payment_transaction_reconciliation_proofs"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260720180000_fulfillment_usage_ledger_foundation.sql",
+      "table": "payment_transaction_reconciliation_proofs"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260720180000_fulfillment_usage_ledger_foundation.sql",
+      "table": "payment_transaction_reconciliation_proofs"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260720210000_fulfillment_billing_control_plane.sql",
+      "table": "tenant_fulfillment_rate_cards"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260720210000_fulfillment_billing_control_plane.sql",
+      "table": "tenant_fulfillment_rate_cards"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260720210000_fulfillment_billing_control_plane.sql",
+      "table": "tenant_fulfillment_rate_cards"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260720223000_enforce_manual_fulfillment_invoice_policy.sql",
+      "table": "tenant_fulfillment_rate_cards"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260720223000_enforce_manual_fulfillment_invoice_policy.sql",
+      "table": "tenant_fulfillment_rate_cards"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260720235000_preserve_stripe_payment_intents_until_provider_reconciliation.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260720235000_preserve_stripe_payment_intents_until_provider_reconciliation.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260721200000_tenant_service_agreements.sql",
+      "table": "tenant_service_agreements"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260721200000_tenant_service_agreements.sql",
+      "table": "tenant_service_agreements"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260721200000_tenant_service_agreements.sql",
+      "table": "tenant_service_agreements"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260721200000_tenant_service_agreements.sql",
+      "table": "tenant_service_agreements"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260721200000_tenant_service_agreements.sql",
+      "table": "tenant_service_agreements"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260722235900_tenant_agreement_legal_identity.sql",
+      "table": "tenant_service_agreements"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260722235900_tenant_agreement_legal_identity.sql",
+      "table": "tenant_service_agreements"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260724023100_atomic_product_primary_image.sql",
+      "table": "product_images"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260801103000_buy_x_get_y_promotions.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260801103000_buy_x_get_y_promotions.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260801103000_buy_x_get_y_promotions.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260801103000_buy_x_get_y_promotions.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260801103000_buy_x_get_y_promotions.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260801103000_buy_x_get_y_promotions.sql",
+      "table": "products"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260801103000_buy_x_get_y_promotions.sql",
+      "table": "product_variants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260801103000_buy_x_get_y_promotions.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260801103000_buy_x_get_y_promotions.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260802090000_free_shipping_promotions.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260802090000_free_shipping_promotions.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260802120000_product_scoped_discounts_and_storefront_popups.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260802120000_product_scoped_discounts_and_storefront_popups.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260802120000_product_scoped_discounts_and_storefront_popups.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260802120000_product_scoped_discounts_and_storefront_popups.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260803180137_storefront_bulk_coa_pricing.sql",
+      "table": "order_items"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260803220000_marketing_template_library.sql",
+      "table": "marketing_templates"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260803220000_marketing_template_library.sql",
+      "table": "marketing_templates"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260803220000_marketing_template_library.sql",
+      "table": "marketing_templates"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260803220000_marketing_template_library.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260803220000_marketing_template_library.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260803220000_marketing_template_library.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260803220000_marketing_template_library.sql",
+      "table": "marketing_templates"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260803223000_marketing_template_html_delivery.sql",
+      "table": "email_campaigns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260804022204_strada_vitality_communication_preference_review.sql",
+      "table": "customers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260806144815_add_order_items_coa_compatibility.sql",
+      "table": "order_items"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260806181514_tenant_customer_email_contract.sql",
+      "table": "email_templates"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260806181514_tenant_customer_email_contract.sql",
+      "table": "tenant_email_provider_connections"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260806181514_tenant_customer_email_contract.sql",
+      "table": "tenant_email_brand_profiles"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260806181514_tenant_customer_email_contract.sql",
+      "table": "email_template_versions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260806181514_tenant_customer_email_contract.sql",
+      "table": "email_templates"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260806181514_tenant_customer_email_contract.sql",
+      "table": "email_templates"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260806181514_tenant_customer_email_contract.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260806181514_tenant_customer_email_contract.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260806181514_tenant_customer_email_contract.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260806181514_tenant_customer_email_contract.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260806181514_tenant_customer_email_contract.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260806181514_tenant_customer_email_contract.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260806181514_tenant_customer_email_contract.sql",
+      "table": "tenant_email_brand_profiles"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260806181514_tenant_customer_email_contract.sql",
+      "table": "email_template_versions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260806210614_customer_email_graph_extensions.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260806210614_customer_email_graph_extensions.sql",
+      "table": "tenant_email_provider_connections"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260806210614_customer_email_graph_extensions.sql",
+      "table": "order_status_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260807160511_enforce_fulfillment_billing_timezone_names_forward.sql",
+      "table": "tenant_fulfillment_rate_cards"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260807160511_enforce_fulfillment_billing_timezone_names_forward.sql",
+      "table": "tenant_fulfillment_rate_cards"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260807161001_managed_fulfillment_program_foundation.sql",
+      "table": "platform_managed_fulfillment_documents"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260807161001_managed_fulfillment_program_foundation.sql",
+      "table": "tenant_managed_fulfillment_addenda"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260807161001_managed_fulfillment_program_foundation.sql",
+      "table": "tenant_managed_fulfillment_addenda"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260807161001_managed_fulfillment_program_foundation.sql",
+      "table": "tenant_managed_fulfillment_programs"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260807161001_managed_fulfillment_program_foundation.sql",
+      "table": "tenant_managed_fulfillment_programs"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260807161001_managed_fulfillment_program_foundation.sql",
+      "table": "platform_managed_fulfillment_documents"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260807161001_managed_fulfillment_program_foundation.sql",
+      "table": "tenant_managed_fulfillment_addenda"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260807161001_managed_fulfillment_program_foundation.sql",
+      "table": "tenant_managed_fulfillment_programs"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260807161002_managed_fulfillment_inventory_and_work_orders.sql",
+      "table": "order_inventory_reservations"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260807161002_managed_fulfillment_inventory_and_work_orders.sql",
+      "table": "tenant_managed_fulfillment_work_orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260807161002_managed_fulfillment_inventory_and_work_orders.sql",
+      "table": "tenant_managed_fulfillment_work_orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260807161002_managed_fulfillment_inventory_and_work_orders.sql",
+      "table": "tenant_managed_fulfillment_work_orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260807161003_managed_fulfillment_shipment_and_postage_truth.sql",
+      "table": "shipments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260807193000_add_fulfillment_pricing_path_approval.sql",
+      "table": "tenant_fulfillment_requests"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260807222000_add_managed_fulfillment_usage_meter_dispatch.sql",
+      "table": "tenant_managed_fulfillment_programs"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260807222000_add_managed_fulfillment_usage_meter_dispatch.sql",
+      "table": "tenant_managed_fulfillment_programs"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260808003120_battleborn_resend_template_bindings.sql",
+      "table": "email_templates"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260808003120_battleborn_resend_template_bindings.sql",
+      "table": "email_templates"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260808003120_battleborn_resend_template_bindings.sql",
+      "table": "email_templates"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260812170000_storefront_inventory_demand_alerts.sql",
+      "table": "product_variants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260813022657_expand_local_pickup_fee_schema.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260813121308_persist_product_description_format.sql",
+      "table": "products"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260813121308_persist_product_description_format.sql",
+      "table": "products"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260813121308_persist_product_description_format.sql",
+      "table": "products"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260813121308_persist_product_description_format.sql",
+      "table": "products"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260813121308_persist_product_description_format.sql",
+      "table": "products"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260813135445_prepare_expired_checkout_status_constraints.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260813135445_prepare_expired_checkout_status_constraints.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260813135446_activate_expired_checkout_status_constraints.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260813135446_activate_expired_checkout_status_constraints.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260813135446_activate_expired_checkout_status_constraints.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260813135446_activate_expired_checkout_status_constraints.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260813135446_activate_expired_checkout_status_constraints.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260813135446_activate_expired_checkout_status_constraints.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260814140000_add_tenant_flat_sales_tax.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260814140000_add_tenant_flat_sales_tax.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260814140000_add_tenant_flat_sales_tax.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260814140000_add_tenant_flat_sales_tax.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260814140001_validate_tenant_flat_sales_tax.sql",
+      "table": "tenants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260814140001_validate_tenant_flat_sales_tax.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260814231545_staff_payable_orders.sql",
+      "table": "customer_addresses"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260814231545_staff_payable_orders.sql",
+      "table": "order_status_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260814231545_staff_payable_orders.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260815172956_durable_account_linked_carts.sql",
+      "table": "product_variants"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260816145427_order_payment_ledger.sql",
+      "table": "order_payment_records"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260816145427_order_payment_ledger.sql",
+      "table": "order_payment_records"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260816145427_order_payment_ledger.sql",
+      "table": "order_payment_records"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260816145427_order_payment_ledger.sql",
+      "table": "order_payment_records"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260816145427_order_payment_ledger.sql",
+      "table": "order_payment_records"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260816145427_order_payment_ledger.sql",
+      "table": "order_payment_review_holds"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260816145427_order_payment_ledger.sql",
+      "table": "order_payment_review_holds"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260816145427_order_payment_ledger.sql",
+      "table": "order_payment_review_holds"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260816145427_order_payment_ledger.sql",
+      "table": "order_payment_review_holds"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260816145427_order_payment_ledger.sql",
+      "table": "order_payment_review_holds"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260816145427_order_payment_ledger.sql",
+      "table": "email_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260827010031_support_direct_stripe_native_payment_intents.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260827170000_harden_customer_profile_first.sql",
+      "table": "customers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260827170000_harden_customer_profile_first.sql",
+      "table": "customers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260827180000_verified_military_benefit_backend_foundation.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260827180000_verified_military_benefit_backend_foundation.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260827190000_strada_vitality_abandoned_cart_sms.sql",
+      "table": "customers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260828002747_govx_verified_discounts.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260828002747_govx_verified_discounts.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260828002747_govx_verified_discounts.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260828002747_govx_verified_discounts.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260828010000_harden_govx_attempts_and_campaign_sync.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260828010000_harden_govx_attempts_and_campaign_sync.sql",
+      "table": "discount_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260831155216_tenant_package_presets.sql",
+      "table": "tenant_package_presets"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260831155216_tenant_package_presets.sql",
+      "table": "tenant_package_presets"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260831155216_tenant_package_presets.sql",
+      "table": "tenant_package_presets"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260831155216_tenant_package_presets.sql",
+      "table": "tenant_package_presets"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260831155216_tenant_package_presets.sql",
+      "table": "tenant_package_presets"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260831155216_tenant_package_presets.sql",
+      "table": "shipments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260831155216_tenant_package_presets.sql",
+      "table": "shipments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260831155216_tenant_package_presets.sql",
+      "table": "shipments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260831170000_customer_experience_reviews.sql",
+      "table": "orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260831200000_correct_operator_plan_pricing.sql",
+      "table": "tenant_service_agreements"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260831200000_correct_operator_plan_pricing.sql",
+      "table": "tenant_service_agreements"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260903200000_correct_launch_plan_pricing.sql",
+      "table": "tenant_service_agreements"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260903200000_correct_launch_plan_pricing.sql",
+      "table": "tenant_service_agreements"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260905100000_financial_reconciliation.sql",
+      "table": "payment_transactions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260905100000_financial_reconciliation.sql",
+      "table": "stripe_financial_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260905100000_financial_reconciliation.sql",
+      "table": "stripe_financial_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260905100000_financial_reconciliation.sql",
+      "table": "order_payment_review_holds"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260905100000_financial_reconciliation.sql",
+      "table": "order_payment_review_holds"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260905100000_financial_reconciliation.sql",
+      "table": "order_payment_review_holds"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260905100000_financial_reconciliation.sql",
+      "table": "order_payment_review_holds"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260905100000_financial_reconciliation.sql",
+      "table": "order_payment_review_holds"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260905100000_financial_reconciliation.sql",
+      "table": "shipments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260905100000_financial_reconciliation.sql",
+      "table": "shipments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260905100000_financial_reconciliation.sql",
+      "table": "shipments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260905100000_financial_reconciliation.sql",
+      "table": "shipments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260907194432_cover_financial_reconciliation_foreign_keys.sql",
+      "table": "stripe_financial_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260914150000_bulk_buyer_accounts.sql",
+      "table": "bulk_buyer_portals"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260914150000_bulk_buyer_accounts.sql",
+      "table": "bulk_buyer_accounts"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260914150000_bulk_buyer_accounts.sql",
+      "table": "bulk_buyer_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260914150000_bulk_buyer_accounts.sql",
+      "table": "bulk_buyer_catalog"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260914150000_bulk_buyer_accounts.sql",
+      "table": "bulk_buyer_orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260914150000_bulk_buyer_accounts.sql",
+      "table": "bulk_warehouse_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260914150000_bulk_buyer_accounts.sql",
+      "table": "bulk_buyer_audit"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "table": "fulfillment_provider_accounts"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "table": "fulfillment_provider_services"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "table": "fulfillment_client_relationships"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "table": "fulfillment_client_services"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "table": "fulfillment_client_purchasing_links"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "table": "fulfillment_client_entitlements"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "table": "fulfillment_provider_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "table": "fulfillment_client_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "table": "fulfillment_staff_invitations"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "table": "fulfillment_staff_invitations"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "table": "fulfillment_staff_invitations"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "table": "fulfillment_provider_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "table": "fulfillment_client_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "table": "fulfillment_client_relationships"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "table": "fulfillment_access_request_receipts"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "table": "fulfillment_access_audit"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915115828_fulfillment_access_management.sql",
+      "table": "fulfillment_client_relationships"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915115828_fulfillment_access_management.sql",
+      "table": "fulfillment_client_relationships"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915115828_fulfillment_access_management.sql",
+      "table": "fulfillment_client_purchasing_links"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915115828_fulfillment_access_management.sql",
+      "table": "fulfillment_client_purchasing_links"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915115828_fulfillment_access_management.sql",
+      "table": "fulfillment_client_purchasing_links"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915115828_fulfillment_access_management.sql",
+      "table": "fulfillment_staff_invitations"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915122853_fulfillment_locations_and_sku_mappings.sql",
+      "table": "fulfillment_location_addresses"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915122853_fulfillment_locations_and_sku_mappings.sql",
+      "table": "fulfillment_locations"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915122853_fulfillment_locations_and_sku_mappings.sql",
+      "table": "fulfillment_locations"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915122853_fulfillment_locations_and_sku_mappings.sql",
+      "table": "fulfillment_locations"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915122853_fulfillment_locations_and_sku_mappings.sql",
+      "table": "fulfillment_location_assignments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915122853_fulfillment_locations_and_sku_mappings.sql",
+      "table": "fulfillment_location_assignments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915122853_fulfillment_locations_and_sku_mappings.sql",
+      "table": "fulfillment_location_assignments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915122853_fulfillment_locations_and_sku_mappings.sql",
+      "table": "fulfillment_sku_mappings"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915122853_fulfillment_locations_and_sku_mappings.sql",
+      "table": "fulfillment_location_addresses"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915122853_fulfillment_locations_and_sku_mappings.sql",
+      "table": "fulfillment_locations"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915122853_fulfillment_locations_and_sku_mappings.sql",
+      "table": "fulfillment_location_assignments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915122853_fulfillment_locations_and_sku_mappings.sql",
+      "table": "fulfillment_sku_mappings"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915123605_fulfillment_stock_ledger_and_transfers.sql",
+      "table": "fulfillment_stock_balances"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915123605_fulfillment_stock_ledger_and_transfers.sql",
+      "table": "fulfillment_transfers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915123605_fulfillment_stock_ledger_and_transfers.sql",
+      "table": "fulfillment_transfer_lines"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915123605_fulfillment_stock_ledger_and_transfers.sql",
+      "table": "fulfillment_transfer_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915123605_fulfillment_stock_ledger_and_transfers.sql",
+      "table": "fulfillment_stock_ledger"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915123605_fulfillment_stock_ledger_and_transfers.sql",
+      "table": "fulfillment_stock_ledger"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915123605_fulfillment_stock_ledger_and_transfers.sql",
+      "table": "fulfillment_stock_balances"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915123605_fulfillment_stock_ledger_and_transfers.sql",
+      "table": "fulfillment_transfers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915123605_fulfillment_stock_ledger_and_transfers.sql",
+      "table": "fulfillment_transfer_lines"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915123605_fulfillment_stock_ledger_and_transfers.sql",
+      "table": "fulfillment_transfer_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915123605_fulfillment_stock_ledger_and_transfers.sql",
+      "table": "fulfillment_stock_ledger"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915124306_fulfillment_linked_orders_and_returns.sql",
+      "table": "fulfillment_order_split_groups"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915124306_fulfillment_linked_orders_and_returns.sql",
+      "table": "fulfillment_order_split_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915124306_fulfillment_linked_orders_and_returns.sql",
+      "table": "fulfillment_linked_orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915124306_fulfillment_linked_orders_and_returns.sql",
+      "table": "fulfillment_order_obligations"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915124306_fulfillment_linked_orders_and_returns.sql",
+      "table": "fulfillment_linked_order_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915124306_fulfillment_linked_orders_and_returns.sql",
+      "table": "fulfillment_returns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915124306_fulfillment_linked_orders_and_returns.sql",
+      "table": "fulfillment_return_lines"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915124306_fulfillment_linked_orders_and_returns.sql",
+      "table": "fulfillment_order_split_groups"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915124306_fulfillment_linked_orders_and_returns.sql",
+      "table": "fulfillment_order_split_members"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915124306_fulfillment_linked_orders_and_returns.sql",
+      "table": "fulfillment_linked_orders"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915124306_fulfillment_linked_orders_and_returns.sql",
+      "table": "fulfillment_order_obligations"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915124306_fulfillment_linked_orders_and_returns.sql",
+      "table": "fulfillment_linked_order_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915124306_fulfillment_linked_orders_and_returns.sql",
+      "table": "fulfillment_returns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915124306_fulfillment_linked_orders_and_returns.sql",
+      "table": "fulfillment_return_lines"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "fulfillment_stock_ledger"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "fulfillment_stock_ledger"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_tax_coverages"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_registers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_register_assignments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_register_sessions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_register_sessions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_cash_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_quotes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_quote_lines"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_sales"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_sale_lines"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_payment_attempts"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_payment_attempts"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_payment_links"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_payment_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_returns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_refund_attempts"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_tax_coverages"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_registers"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_register_assignments"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_register_sessions"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_cash_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_quotes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_quote_lines"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_sales"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_sale_lines"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_payment_attempts"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_payment_links"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_payment_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_returns"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "table": "pos_refund_attempts"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915153000_fulfillment_payment_hardware.sql",
+      "table": "pos_sales"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915153000_fulfillment_payment_hardware.sql",
+      "table": "pos_sales"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915153000_fulfillment_payment_hardware.sql",
+      "table": "pos_hardware_capabilities"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915153000_fulfillment_payment_hardware.sql",
+      "table": "pos_reader_registrations"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915153000_fulfillment_payment_hardware.sql",
+      "table": "pos_hardware_payment_attempts"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915153000_fulfillment_payment_hardware.sql",
+      "table": "pos_hardware_payment_attempts"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915153000_fulfillment_payment_hardware.sql",
+      "table": "pos_hardware_payment_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915153000_fulfillment_payment_hardware.sql",
+      "table": "pos_hardware_capabilities"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915153000_fulfillment_payment_hardware.sql",
+      "table": "pos_reader_registrations"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915153000_fulfillment_payment_hardware.sql",
+      "table": "pos_hardware_payment_attempts"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915153000_fulfillment_payment_hardware.sql",
+      "table": "pos_hardware_payment_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915163000_fulfillment_external_provider_readiness.sql",
+      "table": "fulfillment_provider_profiles"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915163000_fulfillment_external_provider_readiness.sql",
+      "table": "fulfillment_provider_onboarding"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915163000_fulfillment_external_provider_readiness.sql",
+      "table": "fulfillment_provider_software_entitlements"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915163000_fulfillment_external_provider_readiness.sql",
+      "table": "fulfillment_provider_support_cases"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915163000_fulfillment_external_provider_readiness.sql",
+      "table": "fulfillment_provider_export_requests"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915163000_fulfillment_external_provider_readiness.sql",
+      "table": "fulfillment_provider_recovery_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915163000_fulfillment_external_provider_readiness.sql",
+      "table": "fulfillment_provider_profiles"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915163000_fulfillment_external_provider_readiness.sql",
+      "table": "fulfillment_provider_onboarding"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915163000_fulfillment_external_provider_readiness.sql",
+      "table": "fulfillment_provider_software_entitlements"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915163000_fulfillment_external_provider_readiness.sql",
+      "table": "fulfillment_provider_support_cases"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915163000_fulfillment_external_provider_readiness.sql",
+      "table": "fulfillment_provider_export_requests"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915163000_fulfillment_external_provider_readiness.sql",
+      "table": "fulfillment_provider_recovery_events"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915170000_fulfillment_pos_seller_ordering.sql",
+      "table": "pos_quotes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915170000_fulfillment_pos_seller_ordering.sql",
+      "table": "bulk_buyer_accounts"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915170000_fulfillment_pos_seller_ordering.sql",
+      "table": "pos_quotes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915170000_fulfillment_pos_seller_ordering.sql",
+      "table": "pos_organization_tier_prices"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260915170000_fulfillment_pos_seller_ordering.sql",
+      "table": "pos_organization_tier_prices"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260916030000_fulfillment_user_codes.sql",
+      "table": "fulfillment_user_codes"
+    },
+    {
+      "kind": "table-ddl",
+      "source": "supabase/migrations/20260916030000_fulfillment_user_codes.sql",
+      "table": "fulfillment_user_codes"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915123605_fulfillment_stock_ledger_and_transfers.sql",
+      "symbol": "app_private.apply_fulfillment_stock_delta"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "symbol": "app_private.begin_fulfillment_access_request"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915115828_fulfillment_access_management.sql",
+      "symbol": "app_private.disable_revoked_fulfillment_purchasing_link"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "symbol": "app_private.enforce_fulfillment_client_staff_limit"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915170000_fulfillment_pos_seller_ordering.sql",
+      "symbol": "app_private.enforce_pos_organization_pricing"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260916033000_fulfillment_identity_auth_guard.sql",
+      "symbol": "app_private.ensure_fulfillment_user_code"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "symbol": "app_private.finish_fulfillment_access_request"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915220000_fulfillment_workspace_settings.sql",
+      "symbol": "app_private.fulfillment_role_capabilities"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915124306_fulfillment_linked_orders_and_returns.sql",
+      "symbol": "app_private.fulfillment_source_matches_order"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260720180000_fulfillment_usage_ledger_foundation.sql",
+      "symbol": "app_private.fulfillment_usage_evidence_is_allowed"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260816145427_order_payment_ledger.sql",
+      "symbol": "app_private.guard_shipment_tracking_email_hold"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "symbol": "app_private.is_direct_tenant_owner"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "symbol": "app_private.is_fulfillment_platform_admin"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260807160511_enforce_fulfillment_billing_timezone_names_forward.sql",
+      "symbol": "app_private.is_valid_timezone_name"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260720000001_revoke_oauth_payment_provider.sql",
+      "symbol": "app_private.lock_payment_oauth_v2"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260726175417_merch_partner_membership_and_program_access.sql",
+      "symbol": "app_private.normalize_merch_partner_identity"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260818012121_sendillo_strada_vitality_sms_pilot.sql",
+      "symbol": "app_private.normalize_sms_phone"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915170000_fulfillment_pos_seller_ordering.sql",
+      "symbol": "app_private.pos_tier_line_total"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915123605_fulfillment_stock_ledger_and_transfers.sql",
+      "symbol": "app_private.reject_fulfillment_immutable_change"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260720180000_fulfillment_usage_ledger_foundation.sql",
+      "symbol": "app_private.reject_fulfillment_reconciliation_proof_mutation"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260816145427_order_payment_ledger.sql",
+      "symbol": "app_private.reject_order_payment_record_mutation"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915122853_fulfillment_locations_and_sku_mappings.sql",
+      "symbol": "app_private.require_active_fulfillment_relationship"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260914150000_bulk_buyer_accounts.sql",
+      "symbol": "app_private.require_bulk_seller"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "symbol": "app_private.require_fulfillment_actor"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260914150000_bulk_buyer_accounts.sql",
+      "symbol": "app_private.valid_bulk_price_tiers"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260827170000_harden_customer_profile_first.sql",
+      "symbol": "app_private.validate_customer_profile_source_url"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915123605_fulfillment_stock_ledger_and_transfers.sql",
+      "symbol": "app_private.validate_fulfillment_stock_location"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915153000_fulfillment_payment_hardware.sql",
+      "symbol": "public.attach_pos_hardware_checkout"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "symbol": "public.attach_pos_payment_link"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915163000_fulfillment_external_provider_readiness.sql",
+      "symbol": "public.complete_fulfillment_provider_export"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915115828_fulfillment_access_management.sql",
+      "symbol": "public.is_fulfillment_invitation_email_eligible"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260816145427_order_payment_ledger.sql",
+      "symbol": "public.process_payment_webhook"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260905100000_financial_reconciliation.sql",
+      "symbol": "public.process_stripe_financial_event"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260711174511_atomic_storefront_checkout_and_paid_fulfillment.sql",
+      "symbol": "public.release_order_inventory_reservations"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260916030000_fulfillment_user_codes.sql",
+      "symbol": "app_private.assign_fulfillment_user_code"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "symbol": "app_private.can_manage_fulfillment_client_staff"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915220000_fulfillment_workspace_settings.sql",
+      "symbol": "app_private.has_fulfillment_client_capability"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915220000_fulfillment_workspace_settings.sql",
+      "symbol": "app_private.has_fulfillment_provider_capability"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915115828_fulfillment_access_management.sql",
+      "symbol": "app_private.is_fulfillment_client_manager"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "symbol": "app_private.is_fulfillment_provider_manager"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260827170000_harden_customer_profile_first.sql",
+      "symbol": "app_private.normalize_customer_profile_phone"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "symbol": "public.accept_fulfillment_client_relationship"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "symbol": "public.accept_fulfillment_staff_invitation"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915220000_fulfillment_workspace_settings.sql",
+      "symbol": "public.list_fulfillment_access_contexts"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915115828_fulfillment_access_management.sql",
+      "symbol": "public.list_fulfillment_admin_overview"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915115828_fulfillment_access_management.sql",
+      "symbol": "public.list_fulfillment_pending_invitations"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915115828_fulfillment_access_management.sql",
+      "symbol": "public.list_fulfillment_pending_relationships"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915220000_fulfillment_workspace_settings.sql",
+      "symbol": "public.list_fulfillment_workspaces"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915170000_fulfillment_pos_seller_ordering.sql",
+      "symbol": "public.manage_bulk_buyer"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260816145427_order_payment_ledger.sql",
+      "symbol": "public.process_verified_payment_webhook"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260916030000_fulfillment_user_codes.sql",
+      "symbol": "public.read_my_fulfillment_user_code"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915153000_fulfillment_payment_hardware.sql",
+      "symbol": "public.reconcile_pos_hardware_attempt"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "symbol": "public.reconcile_pos_payment_attempt"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915220000_fulfillment_workspace_settings.sql",
+      "symbol": "public.record_bulk_warehouse_shipment"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915163000_fulfillment_external_provider_readiness.sql",
+      "symbol": "public.record_fulfillment_provider_recovery_event"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "symbol": "public.register_fulfillment_provider"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915163000_fulfillment_external_provider_readiness.sql",
+      "symbol": "public.review_fulfillment_provider_readiness"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260720000001_revoke_oauth_payment_provider.sql",
+      "symbol": "public.revoke_oauth_payment_provider"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915163000_fulfillment_external_provider_readiness.sql",
+      "symbol": "public.set_fulfillment_provider_software_entitlement"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915115828_fulfillment_access_management.sql",
+      "symbol": "public.set_fulfillment_provider_status"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915115828_fulfillment_access_management.sql",
+      "symbol": "public.transfer_fulfillment_client_ownership"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915220000_fulfillment_workspace_settings.sql",
+      "symbol": "app_private.can_operate_pos_register"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915220000_fulfillment_workspace_settings.sql",
+      "symbol": "app_private.can_work_fulfillment_location"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260914193000_fulfillment_operations_access.sql",
+      "symbol": "app_private.require_fulfillment_workspace"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915153000_fulfillment_payment_hardware.sql",
+      "symbol": "public.activate_pos_reader_registration"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "symbol": "public.assign_pos_register"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915163000_fulfillment_external_provider_readiness.sql",
+      "symbol": "public.configure_fulfillment_provider_profile"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915153000_fulfillment_payment_hardware.sql",
+      "symbol": "public.configure_pos_hardware_capability"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "symbol": "public.configure_pos_tax_coverage"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915122853_fulfillment_locations_and_sku_mappings.sql",
+      "symbol": "public.create_fulfillment_location"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "symbol": "public.create_pos_register"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915122853_fulfillment_locations_and_sku_mappings.sql",
+      "symbol": "public.decide_fulfillment_sku_mapping"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915123605_fulfillment_stock_ledger_and_transfers.sql",
+      "symbol": "public.initialize_fulfillment_batch_stock"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "symbol": "public.invite_fulfillment_staff"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915124306_fulfillment_linked_orders_and_returns.sql",
+      "symbol": "public.link_fulfillment_order_workflow"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "symbol": "public.link_fulfillment_purchasing_account"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915163000_fulfillment_external_provider_readiness.sql",
+      "symbol": "public.open_fulfillment_provider_support_case"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915122853_fulfillment_locations_and_sku_mappings.sql",
+      "symbol": "public.propose_fulfillment_sku_mapping"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260916031000_fulfillment_order_attribution.sql",
+      "symbol": "public.read_fulfillment_access_management"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915122853_fulfillment_locations_and_sku_mappings.sql",
+      "symbol": "public.read_fulfillment_inventory_configuration"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915124306_fulfillment_linked_orders_and_returns.sql",
+      "symbol": "public.read_fulfillment_linked_orders"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915163000_fulfillment_external_provider_readiness.sql",
+      "symbol": "public.read_fulfillment_provider_readiness"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915123605_fulfillment_stock_ledger_and_transfers.sql",
+      "symbol": "public.read_fulfillment_stock_workspace"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915124306_fulfillment_linked_orders_and_returns.sql",
+      "symbol": "public.record_fulfillment_link_cancellation"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915124306_fulfillment_linked_orders_and_returns.sql",
+      "symbol": "public.register_fulfillment_order_split"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "symbol": "public.request_fulfillment_client_relationship"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915163000_fulfillment_external_provider_readiness.sql",
+      "symbol": "public.request_fulfillment_provider_export"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915123605_fulfillment_stock_ledger_and_transfers.sql",
+      "symbol": "public.request_fulfillment_transfer"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "symbol": "public.request_pos_refund"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "symbol": "public.revoke_fulfillment_client_relationship"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "symbol": "public.revoke_fulfillment_staff_invitation"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915122853_fulfillment_locations_and_sku_mappings.sql",
+      "symbol": "public.set_fulfillment_location_assignment"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915014854_fulfillment_provider_client_access.sql",
+      "symbol": "public.set_fulfillment_staff_status"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915170000_fulfillment_pos_seller_ordering.sql",
+      "symbol": "app_private.consume_pos_quote"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "symbol": "public.close_pos_register_session"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915123605_fulfillment_stock_ledger_and_transfers.sql",
+      "symbol": "public.dispatch_fulfillment_transfer"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915115828_fulfillment_access_management.sql",
+      "symbol": "public.invite_fulfillment_staff_v2"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "symbol": "public.open_pos_register_session"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "symbol": "public.pos_quote_v1"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915170000_fulfillment_pos_seller_ordering.sql",
+      "symbol": "public.pos_quote_v2"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915170000_fulfillment_pos_seller_ordering.sql",
+      "symbol": "public.pos_quote_v3"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915170000_fulfillment_pos_seller_ordering.sql",
+      "symbol": "public.read_fulfillment_operations"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260916031000_fulfillment_order_attribution.sql",
+      "symbol": "public.read_fulfillment_operations_v2"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260916032000_fulfillment_packing_sheet.sql",
+      "symbol": "public.read_fulfillment_packing_sheet"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915220000_fulfillment_workspace_settings.sql",
+      "symbol": "public.read_fulfillment_workspace_profile"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915153000_fulfillment_payment_hardware.sql",
+      "symbol": "public.read_pos_hardware_workspace"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "symbol": "public.read_pos_workspace"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915124306_fulfillment_linked_orders_and_returns.sql",
+      "symbol": "public.receive_fulfillment_return"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915123605_fulfillment_stock_ledger_and_transfers.sql",
+      "symbol": "public.receive_fulfillment_transfer"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915170000_fulfillment_pos_seller_ordering.sql",
+      "symbol": "public.record_fulfillment_tracking"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915153000_fulfillment_payment_hardware.sql",
+      "symbol": "public.begin_pos_hardware_sale"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "symbol": "public.begin_pos_online_sale"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915131500_fulfillment_online_pos.sql",
+      "symbol": "public.complete_pos_cash_sale"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915170000_fulfillment_pos_seller_ordering.sql",
+      "symbol": "public.read_pos_seller_workspace"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260915220000_fulfillment_workspace_settings.sql",
+      "symbol": "public.update_fulfillment_workspace_profile"
+    },
+    {
+      "kind": "function",
+      "source": "supabase/migrations/20260916010000_fulfillment_dashboard_actions.sql",
+      "symbol": "public.read_pos_seller_workspace_v2"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+import {z} from 'zod';
+import {InventoryCategory} from './categories';
+const count=z.number().int().nonnegative().max(2147483647);
+export const SharedStockView=z.object({client_id:z.uuid(),category:z.union([InventoryCategory,z.literal('all')]),query:z.string().max(100),page:count.min(1),source_count:count,total:count,rows:z.array(z.object({balance_id:z.uuid(),batch_id:z.uuid(),product_id:z.uuid(),product_name:z.string(),specification:z.string(),sku:z.string().nullable(),category:z.string(),owner_id:z.uuid(),owner_name:z.string(),location_name:z.string(),lot_number:z.string(),internal_batch_reference:z.string().optional(),expires_at:z.string().nullable(),status:z.string(),units_per_pack:z.union([z.literal(1),z.literal(6),z.literal(10),z.literal(12),z.literal(100)]),packages_on_hand:count,packages_available:count}).refine(r=>r.packages_available<=r.packages_on_hand)).max(200)}).refine(v=>v.rows.length<=v.total&&new Set(v.rows.map(r=>r.balance_id)).size===v.rows.length);
+export type SharedStockView=z.infer<typeof SharedStockView>;

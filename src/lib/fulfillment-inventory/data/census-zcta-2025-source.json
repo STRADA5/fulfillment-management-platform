@@ -1,0 +1,10 @@
+{
+  "source": "U.S. Census Bureau 2025 Gazetteer ZIP Code Tabulation Areas",
+  "url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_zcta_national.zip",
+  "layout": "https://www.census.gov/programs-surveys/geography/technical-documentation/records-layout/gaz-record-layouts/gaz25-record-layouts.html",
+  "archive_sha256": "51516a4283bab5cd2376eec75609ddc4b363a18297e8adeeaac7b03cf7c84dbe",
+  "text_sha256": "100e70311af1655406d939a930f183559c902b57e1f20e714b43ef4776f6ac3d",
+  "data_sha256": "4c42d72f2a1f4c450286a2e9529af2d40007c758630c4e719bb08750aaaf267b",
+  "areas": 33791,
+  "purpose": "Approximate geographic ranking only; not USPS validation or a street-address location."
+}

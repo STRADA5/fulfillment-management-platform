@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';import {PGlite} from '@electric-sql/pglite';import {readFile,writeFile} from 'node:fs/promises';
+assert.equal(process.argv.length,2);const db=new PGlite();try{
+await db.exec("create schema app_private;"+"CREATE OR REPLACE FUNCTION app_private.fulfillment_blend_display_name(p_name text, p_code text)\n RETURNS text\n LANGUAGE plpgsql\n IMMUTABLE\n SET search_path TO ''\nAS $function$\ndeclare nickname text:=case p_code when 'KLW80'then'KLOW'when'GLOW70'then'GLOW'when'BB10'then'Wolverine'when'BB20'then'Wolverine'else null end;\nbegin\n if nickname is null or lower(p_name)~('^'||lower(nickname)||'([[:space:][:punct:]]|$)')then return p_name;end if;\n return nickname||' — '||p_name;\nend $function$\n"+";");
+await db.exec(await readFile('supabase/proposed-shared-stock-klow-code.sql','utf8'));
+const cases=[['Ingredients','KLOW80','KLOW — Ingredients'],['Ingredients','KLW80','KLOW — Ingredients'],['KLOW — Ingredients','KLOW80','KLOW — Ingredients'],['KLOW Ingredients','KLOW80','KLOW Ingredients'],['Ingredients','GLOW70','GLOW — Ingredients'],['Ingredients','BB20','Wolverine — Ingredients'],['Ingredients','UNKNOWN','Ingredients'],['TB-500','TB10(BT)','TB-500']];
+for(const [name,code,expected]of cases){const r=await db.query('select app_private.fulfillment_blend_display_name($1,$2) as value',[name,code]);assert.equal(r.rows[0].value,expected);}
+await writeFile('tmp/klow-code-proof.json',JSON.stringify({synthetic_only:true,checks:cases.length,passed:true}));console.log(cases.length+' KLOW code checks passed');
+}finally{await db.close();}

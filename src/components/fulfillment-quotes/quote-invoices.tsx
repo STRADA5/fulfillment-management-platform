@@ -1,0 +1,9 @@
+import Link from 'next/link';
+import {z} from 'zod';
+import {listQuoteInvoices,QuoteInvoiceUnavailable} from '@/lib/fulfillment-quotes/invoices';
+const money=(n:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n/100);
+export async function QuoteInvoices({tenant}:{tenant:string|undefined}){
+ if(!z.uuid().safeParse(tenant).success)return null;
+ let list;try{list=await listQuoteInvoices(tenant!);}catch(e){if(e instanceof QuoteInvoiceUnavailable&&e.reason==='denied')return null;return <section className="mt-6 rounded-xl border border-slate-700 bg-slate-900 p-5 text-slate-100"><h2 className="text-xl font-semibold">Accepted quote invoices</h2><p className="mt-3 text-sm">Invoice records could not be verified. No payment status is assumed.</p></section>;}
+ return <section className="mt-6 rounded-xl border border-slate-700 bg-slate-900 p-5 text-slate-100"><h2 className="text-xl font-semibold">Accepted quote invoices</h2><Link className="mt-3 inline-flex min-h-11 items-center text-cyan-200 underline" href={`/fulfillment/invoices?client=${tenant}&new=1`}>Create regular inventory invoice</Link><p className="mt-2 text-sm text-slate-300">Created from newly accepted quotes. Acceptance is separate from payment; tax review and payment setup remain required.</p>{!list.length?<p className="mt-4 text-sm">No automatic quote invoices yet. Earlier acceptances are preserved without creating retroactive invoices.</p>:<ul className="mt-4 grid gap-3">{list.map(i=><li key={i.invoice_id}><Link className="block min-h-11 break-words rounded-lg border border-slate-700 p-3 text-cyan-200" href={`/fulfillment/quote-invoices/${i.invoice_id}?client=${tenant}`}>{i.invoice_number} · {i.customer_name}<span className="mt-1 block text-sm text-slate-300">{i.quote_number} · {money(i.total_cents)} before tax · {i.invoice_status==='superseded'?'Earlier accepted revision':'Unpaid'}</span></Link></li>)}</ul>}</section>;
+}
