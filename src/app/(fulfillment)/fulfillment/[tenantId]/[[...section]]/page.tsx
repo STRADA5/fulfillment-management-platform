@@ -24,6 +24,10 @@ export default async function OperationsPage({params,searchParams}:{params:Promi
   const [snapshot,contexts,{user},workspaces]=await Promise.all([
     readFulfillmentOperations(tenantId,view,query.filter,view === "dashboard" ? 1 : operationPage(query.page),query.category),listFulfillmentAccessContexts(),getFulfillmentSession(),listFulfillmentWorkspaces(),
   ]);
+  // Keep the route itself behind the same workspace allow-list used by the
+  // switcher. This prevents an otherwise valid UUID from rendering a page for
+  // a workspace the signed-in actor cannot access.
+  if (!workspaces.some((workspace) => workspace.id === tenantId)) notFound();
   const posEnabledForActor = snapshot.pos_enabled && contexts.clients.some(
     (context) => context.client_tenant_id === tenantId && canUseFulfillmentPos(context),
   );
@@ -36,3 +40,4 @@ export default async function OperationsPage({params,searchParams}:{params:Promi
   const operations=<OperationsView openingCountsEnabled={openingCountsEnabled} invoicesEnabled={invoicesEnabled} clientView={clientView} snapshot={{...snapshot,pos_enabled:posEnabledForActor}} view={view} readiness={readiness}/>;
   return <OperationsShell clientView={clientView} canSwitchWorkspaces={canSwitchFulfillmentWorkspaces(contexts)} email={user.email ?? ""} platformAdmin={contexts.platform_admin} workspace={snapshot.workspace} workspaces={workspaces}>{view==='inventory'?<><InventoryTabs tenant={tenantId} name={snapshot.workspace.name} view="own"/><SharedStockInventory tenant={tenantId} data={shared} category={query.category} query={query.q}/><details className="min-w-0 rounded-xl border border-slate-700 p-4"><summary className="min-h-11 cursor-pointer font-semibold">Stock owned by {snapshot.workspace.name}</summary>{operations}</details></>:<>{view==='dashboard'?<SharedStockSummary tenant={tenantId}/>:null}{invoicesEnabled&&['dashboard','orders'].includes(view)?<SharedOrdersList tenant={tenantId}/>:null}{view==='dashboard'?<AcceptedQuotes tenant={tenantId}/>:null}{operations}</>}</OperationsShell>;
 }
+
