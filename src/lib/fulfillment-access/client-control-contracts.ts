@@ -1,0 +1,14 @@
+import{z}from'zod';
+const version=z.number().int().nonnegative().max(2147483646);
+export const ClientControlVersions=z.strictObject({relationship:version.positive(),workspace:version,control:version,service:version.positive().nullable()});
+export const ClientControlState=z.strictObject({relationship_id:z.uuid(),client_tenant_id:z.uuid(),company:z.string().max(200),relationship_status:z.enum(['pending_client_acceptance','active','revoked']),workspace_paused:z.boolean(),fulfillment_paused:z.boolean(),fulfillment_status:z.enum(['requested','enabled','disabled']).nullable(),entitlement_active:z.boolean(),versions:ClientControlVersions});
+export const ClientControlOperation=z.enum(['pause_workspace','restore_workspace','pause_fulfillment','restore_fulfillment']);
+export const MembershipVerification=z.strictObject({source:z.literal('manual_membership_payment_verification'),confirmed:z.literal(true),reference:z.string().trim().min(3).max(200),amount_cents:z.number().int().min(1).max(2147483647),currency:z.literal('USD'),paid_at:z.iso.datetime({offset:true}),period_end:z.iso.date()});
+export const ClientControlInput=z.strictObject({relationship:z.uuid(),expected:ClientControlVersions,operation:ClientControlOperation,reason:z.string().trim().min(3).max(500),verification:MembershipVerification.nullable(),request:z.uuid()}).refine(v=>v.operation.startsWith('restore_')?v.verification!==null:v.verification===null);
+export const ClientControlRecovery=z.strictObject({relationship:z.uuid(),request:z.uuid(),operation:ClientControlOperation,fingerprint:z.string().regex(/^[a-f0-9]{64}$/)});
+export const ClientControlReview=z.strictObject({relationship:z.uuid(),expected:ClientControlVersions,operation:ClientControlOperation,reason:z.string().trim().min(3).max(500),verification:MembershipVerification.nullable()});
+export const ClientControlReceipt=ClientControlState.extend({request_id:z.uuid(),actor_user_id:z.uuid(),operation:ClientControlOperation,payment_verification_recorded:z.boolean(),review:ClientControlReview});
+export type ControlState=z.infer<typeof ClientControlState>;
+export type ControlInput=z.infer<typeof ClientControlInput>;
+export type ControlRecovery=z.infer<typeof ClientControlRecovery>;
+export type ControlResult={status:'saved';result:ControlState}|{status:'invalid'|'denied'|'changed'|'uncertain'|'not_applied'};

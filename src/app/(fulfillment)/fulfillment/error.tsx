@@ -1,0 +1,2 @@
+"use client";
+export default function ErrorBoundary({ reset }: {reset: () => void}) { return <main className="mx-auto max-w-xl p-8"><h1 className="text-2xl font-semibold">Workspace could not be loaded</h1><p className="mt-4">Ask the administrator to verify database setup and your assigned fulfillment access. No operation has been confirmed by this screen.</p><button onClick={reset} className="mt-5 min-h-11 rounded border px-5">Reload workspace</button></main>; }

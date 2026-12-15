@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {PGlite} from '@electric-sql/pglite';
+import {pgcrypto} from '@electric-sql/pglite/contrib/pgcrypto';
+import {readFileSync} from 'node:fs';
+import {seedApprovedSellingFixture} from './helpers/approved-selling-fixture.mjs';
+import {id} from './helpers/pos-processor-fixture.mjs';
+assert.equal(process.argv.length,2);const db=new PGlite({extensions:{pgcrypto}});let checks=0;
+const eq=(a,b)=>{assert.deepEqual(a,b);checks++;},denied=async(fn,code)=>{await assert.rejects(fn,e=>e.code===code);checks++;};
+try{
+ const f=await seedApprovedSellingFixture(db),{root,actor,value}=f;await root();
+ for(const file of ['proposed-resale-material-options.sql','proposed-pos-order-shipping.sql','proposed-pos-order-shipping-routines.sql'])await db.exec(readFileSync('supabase/'+file,'utf8'));
+ await actor(f.owner);
+ const customer={name:'Fictional delivery customer',email:'fictional@example.test',address:{line1:'10 Fictional Lane',city:'Example',region:'NV',postal_code:'89501',country:'US'}};
+ const quote=(shipping=500,request=id(95001),method='shipment')=>value("select public.pos_quote_with_shipping($1,$2,$3,$4,'US','NV',$5,0,$6,$7,null,'retail',$8,1,8400,$9) value",[f.tenant,f.register,f.location,method,JSON.stringify(f.lines),shipping,JSON.stringify(customer),f.book,request]);
+ await denied(()=>quote(),'23514');await denied(()=>quote(500,id(95002),'local_handover'),'22023');await denied(()=>quote(-1,id(95003)),'22023');
+ const configure=(treatment='taxable',version=0,request=id(95004))=>value("select public.configure_pos_shipping_tax_policy($1,'NV',$2,'Fictional reviewed tax determination',$3,$4) value",[f.tenant,treatment,version,request]);
+ const policy=await configure();eq(policy.version,1);eq((await configure()).version,1);
+ await actor(f.outsider);await denied(()=>configure(),'42501');await actor(f.owner);
+ const reviewed=await quote();eq(reviewed.subtotal_cents,8400);eq(reviewed.shipping_cents,500);eq(reviewed.tax_cents,890);eq(reviewed.total_cents,9790);eq((await quote()).quote_id,reviewed.quote_id);
+ await denied(()=>quote(600,id(95001)),'23505');
+ await configure('exempt',1,id(95005));
+ await denied(()=>value("select public.begin_pos_online_sale($1,1,$2,'fictional@example.test',$3) value",[reviewed.quote_id,f.stripe,id(95006)]),'40001');
+ const next=await quote(700,id(95007));eq(next.tax_cents,840);eq(next.total_cents,9940);
+ const begin=()=>value("select public.begin_pos_online_sale($1,1,$2,'fictional@example.test',$3) value",[next.quote_id,f.stripe,id(95008)]);
+ const sale=await begin();eq((await begin()).sale_id,sale.sale_id);
+ const invoice=(await value('select public.read_fulfillment_order_invoice($1,$2) value',[f.tenant,sale.order_id])).source;
+ eq(invoice.subtotal_cents,8400);eq(invoice.shipping_cents,700);eq(invoice.tax_cents,840);eq(invoice.total_cents,9940);
+ await root();eq(await value('select quantity_available value from public.batches where id=$1',[f.batch]),18);
+ eq(Number(await value('select count(*) value from public.pos_sales')),1);eq(Number(await value('select count(*) value from public.orders')),1);
+ eq(await value('select amount_cents value from public.payment_transactions limit 1'),9940);
+ eq(await value('select status value from public.payment_transactions limit 1'),'pending');
+ console.log(JSON.stringify({status:'passed',checks,hosted:false}));
+}catch(e){console.error(JSON.stringify({status:'failed',checks,code:e.code,message:e.message,where:e.where,position:e.position}));process.exitCode=1;}finally{await db.close();}

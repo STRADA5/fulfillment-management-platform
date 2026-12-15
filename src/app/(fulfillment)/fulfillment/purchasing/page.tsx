@@ -1,0 +1,48 @@
+import Link from "next/link";
+import {OperationsShell} from "@/components/fulfillment-operations/shell";
+import {listFulfillmentAccessContexts} from "@/lib/fulfillment-access/data";
+import {isClientWorkspaceView} from "@/lib/fulfillment-access/client-capabilities";
+import {getFulfillmentSession,listFulfillmentWorkspaces} from "@/lib/fulfillment-operations/data";
+import {readClientPurchasing,readSupplierSetup} from "@/lib/client-purchasing/data";
+import {incomingPurchaseState,parsePurchaseScan} from "@/lib/client-purchasing/contracts";
+import {readReceivingSetup} from "@/lib/fulfillment-inventory/receiving";
+import {IncomingCode} from "./incoming-code";
+import type {ReceivingSetup} from "@/lib/fulfillment-inventory/receiving-contracts";
+import {ReceivePurchaseForm,SupplierAcceptForm,SupplierMappingForm,SupplierSetupForm} from "./forms";
+import {InventoryTabs} from '@/components/fulfillment-operations/inventory-tabs';
+import {SupplierPrices} from '@/components/fulfillment-operations/supplier-prices';
+
+export default async function ClientPurchasingPage({searchParams}:{searchParams:Promise<{client?:string;scan?:string;packPage?:string}>}){
+ const[q,session,workspaces,contexts]=await Promise.all([searchParams,getFulfillmentSession(),listFulfillmentWorkspaces(),listFulfillmentAccessContexts()]);
+ const current=q.client?workspaces.find(w=>w.id===q.client):workspaces.length===1?workspaces[0]:undefined;
+ const supplierProvider=q.client?contexts.providers.find(p=>p.tenant_id===q.client&&p.status==='active'&&p.role==='provider_manager'):undefined;
+ const supplierCompany=current??(supplierProvider?{id:supplierProvider.tenant_id,name:supplierProvider.name}:undefined);
+ const scanned=q.scan?parsePurchaseScan(q.scan):null;
+ const invalidScan=q.scan!==undefined&&!scanned;
+ const snapshot=current&&!invalidScan?await readClientPurchasing(current.id,scanned??undefined):null;
+ const supplierSetup=supplierCompany?await readSupplierSetup(supplierCompany.id):null;
+ const packPage=q.packPage&&/^[1-9][0-9]{0,5}$/.test(q.packPage)?Number(q.packPage):1;
+ let setup:ReceivingSetup|null=null;if(snapshot&&current){try{setup=await readReceivingSetup(current.id,packPage);}catch{/* Missing receiving access never selects another company. */}}
+ const locations=setup?.sources.map(l=>({id:l.location_id,name:l.name}))??[];
+ return <OperationsShell providerWorkspace={supplierProvider} clientView={isClientWorkspaceView(contexts,current?.id)} email={session.user.email??""} workspace={current??null} workspaces={workspaces} canSwitchWorkspaces={workspaces.length>1}><main className="mx-auto max-w-6xl px-6 py-10 text-slate-100"><Link href="/fulfillment" className="text-cyan-200">← Workspaces</Link><h1 className="mt-6 text-3xl font-semibold">Purchasing & incoming stock</h1><p className="mt-3 text-slate-300">{supplierCompany?.name??'Choose your company'} · Supplier availability, incoming purchases and your received inventory stay separate.</p>
+ {supplierSetup&&supplierCompany?<details open={!!supplierProvider} className="mt-6 rounded-xl border border-slate-600 bg-slate-900 p-5"><summary className="cursor-pointer font-semibold">Supply stock to another client</summary><p className="mt-3 text-sm text-slate-300">Choose an existing, dedicated approved buyer account. This prepares an association for the purchasing company to accept; it does not grant account or workspace access.</p>{supplierSetup.accounts.length?<SupplierSetupForm actor={session.user.id} client={supplierCompany.id} accounts={supplierSetup.accounts} request={crypto.randomUUID()}/>:<p className="mt-3">No eligible unassociated buyer account. <Link className="text-cyan-200 underline" href={`/fulfillment/buyers/setup?client=${supplierCompany.id}`}>Prepare a buyer account</Link>.</p>}</details>:null}
+ {!current?<div className="mt-8 flex flex-wrap gap-4">{workspaces.map(w=><Link key={w.id} href={`/fulfillment/purchasing?client=${w.id}`} className="text-cyan-200 underline">{w.name}</Link>)}</div>:<>
+ <InventoryTabs tenant={current.id} name={current.name} view="supplier"/>
+ <SupplierPrices client={current.id} providers={[...new Map(contexts.clients.filter(c=>c.client_tenant_id===current.id).map(c=>[c.provider_id,{id:c.provider_id,name:workspaces.find(w=>w.id===c.provider_id)?.name??'Fulfillment supplier'}])).values()]}/>
+ {setup?<div className="mt-5 flex gap-4 text-sm text-cyan-200">{packPage>1?<Link href={`/fulfillment/purchasing?client=${current.id}&packPage=${packPage-1}${scanned?`&scan=${encodeURIComponent(q.scan!)}`:''}`}>Previous SKU choices</Link>:null}{setup.total>packPage*50?<Link href={`/fulfillment/purchasing?client=${current.id}&packPage=${packPage+1}${scanned?`&scan=${encodeURIComponent(q.scan!)}`:''}`}>More SKU choices</Link>:null}</div>:null}
+ <nav aria-label="Supplier purchasing" className="mt-7 flex flex-wrap gap-5 text-cyan-200"><a href="#suppliers">Shop supplier stock</a><a href="#incoming">Incoming purchases</a></nav>
+ <form method="get" className="mt-7 flex flex-wrap gap-3"><input type="hidden" name="client" value={current.id}/><label className="grid flex-1 gap-2 text-sm">Scan incoming shipment code<input name="scan" defaultValue={q.scan??''} maxLength={100} className="min-h-11 rounded border border-slate-600 bg-slate-950 px-3" placeholder="SOLSEAL:INCOMING:…"/></label><button className="mt-6 min-h-11 rounded border px-4">Find purchase</button><Link className="mt-6 inline-flex min-h-11 items-center text-cyan-200 underline" href={`/fulfillment/purchasing?client=${current.id}`}>Clear scan</Link></form>
+ {invalidScan?<p role="alert" className="mt-6">Scan a SolSeal incoming shipment code. Scanning only loads a purchase for review.</p>:!snapshot?<p role="alert" className="mt-6">Purchasing could not be loaded. Check your purchasing access or contact your fulfillment team.</p>:<>
+ <section id="suppliers" className="mt-10"><h2 className="text-xl font-semibold">Supplier catalog</h2><p className="mt-2 text-sm text-slate-300">Your supplier approves a buyer account and catalog. Connecting it does not grant access to the supplier’s workspace or change its stock.</p><div className="mt-5 grid gap-4 sm:grid-cols-2">{snapshot.suppliers.map(s=><article key={s.id} className="min-w-0 max-w-full rounded-xl border border-slate-600 bg-slate-900 p-5"><h3 className="font-semibold">{s.supplier_name}</h3><p className="mt-2 text-sm">{s.account_name} · {s.status}</p><p className="mt-2 text-sm">Currency {s.currency} · shipping {(s.shipping_cents/100).toFixed(2)} · tax {(s.tax_basis_points/100).toFixed(2)}%</p>{s.status==='active'?<Link className="mt-3 inline-flex min-h-11 items-center text-cyan-200 underline" href={`/order?portal=${encodeURIComponent(s.portal_slug)}&account=${s.account_id}`}>Shop approved supplier catalog</Link>:s.status==='pending'?<SupplierAcceptForm actor={session.user.id} client={current.id} link={s.id} version={s.version} request={crypto.randomUUID()}/>:null}</article>)}</div>{!snapshot.suppliers.length?<p className="mt-5 rounded border border-slate-600 p-4">No supplier account has been associated yet. The supplier must prepare your approved buyer account, then you review its association here.</p>:null}</section>
+ <section id="incoming" className="mt-10"><h2 className="text-xl font-semibold">Incoming purchases</h2><p className="mt-2 text-sm text-slate-300">Purchases do not increase available stock. Receiving requires the actual shipment, approved destination SKU and your physical count.</p>{snapshot.has_more?<p role="status" className="mt-4">Showing the most recent 200 lines. Scan a specific purchase to locate older stock.</p>:null}
+ <div className="mt-5 grid min-w-0 grid-cols-1 gap-5">{snapshot.incoming.map(line=><article key={line.id} className="min-w-0 max-w-full rounded-xl border border-slate-600 bg-slate-900 p-5"><h3 className="font-semibold">{line.product_name} · {line.sku}</h3><p className="mt-2 text-sm">{line.supplier_name} · {line.order_number} · {incomingPurchaseState(line)}</p><p className="mt-2">Ordered {line.package_count} packages · received {line.received_packages} · remaining {line.package_count-line.received_packages}</p><p className="mt-2 text-sm text-slate-300">{line.units_per_pack??'Unregistered'} items per package · lot {line.supplier_lot_number??'not recorded'} · tracking {line.tracking_number??'not dispatched'}</p><IncomingCode order={line.order_id}/>{!line.mappings.length&&setup?.packs.length?<SupplierMappingForm key={`${current.id}:${session.user.id}:${line.link_id}:${line.source_variant_id}`} actor={session.user.id} client={current.id} line={line} packs={setup.packs} request={crypto.randomUUID()}/>:null}{!line.mappings.length?<Link className="mt-3 inline-flex text-cyan-200 underline" href={`/fulfillment/products?client=${current.id}`}>Set up your destination product and SKU</Link>:null}{line.shipped&&line.payment_status==='paid'&&!['cancelled','canceled'].includes(line.order_status)&&line.received_packages<line.package_count&&line.source_batch_id&&line.units_per_pack&&line.supplier_lot_number?line.mappings.length&&locations.length?<ReceivePurchaseForm key={`${current.id}:${session.user.id}:${line.id}`} actor={session.user.id} client={current.id} line={line} locations={locations} request={crypto.randomUUID()}/>:<p className="mt-5 text-sm text-amber-200">Set up an approved destination SKU mapping and receiving location before checking in this stock.</p>:null}</article>)}</div>{!snapshot.incoming.length?<p className="mt-5 rounded border border-slate-600 p-4">No purchases match this view. Earlier orders are not automatically imported into a newly associated company.</p>:null}</section>
+ </>}
+ </>}
+ </main></OperationsShell>;
+}
+
+
+
+
+
+

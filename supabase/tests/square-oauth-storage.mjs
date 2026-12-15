@@ -1,0 +1,62 @@
+import {PGlite} from '@electric-sql/pglite';
+import {pgcrypto} from '@electric-sql/pglite/contrib/pgcrypto';
+import {readFileSync} from 'node:fs';
+import {randomBytes} from 'node:crypto';
+import assert from 'node:assert/strict';
+import {loadProduction} from '../../tests/helpers/load-production.mjs';
+const core=loadProduction('lib/integrations/square-oauth-core.ts');
+const db=new PGlite({extensions:{pgcrypto}}),id=n=>`fae10000-0000-4000-8000-${String(n).padStart(12,'0')}`;
+const [owner,manager,outsider,tenant,foreign]=[1,2,3,10,11].map(id);let checks=0;
+const eq=(a,b)=>{assert.deepEqual(a,b);checks++;},denied=async(fn,code)=>{await assert.rejects(fn,e=>e.code===code);checks++;};
+const value=async(sql,args=[])=>(await db.query(sql,args)).rows[0].value;
+const actor=async user=>{await db.exec('set role authenticated');await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:user,role:'authenticated'})]);await db.query("select set_config('request.jwt.claim.role','authenticated',false)");};
+const root=()=>db.exec('reset role');
+const service=async()=>{await root();await db.exec('set role service_role');await db.query("select set_config('request.jwt.claims','{\"role\":\"service_role\"}',false)");await db.query("select set_config('request.jwt.claim.role','service_role',false)");};
+const prepare=(hash,request)=>value("select public.prepare_square_oauth_flow($1,'test','EXAMPLE_APP',$2,$3) value",[tenant,hash,request]);
+const claim=(hash,denied=false)=>value("select public.claim_square_oauth_flow($1,'test','EXAMPLE_APP',$2) value",[hash,denied]);
+try{
+ for(const file of['auth-shim.sql','../migrations/20261015002504_standalone_fulfillment_extraction.sql','../proposed-square-oauth-storage.sql'])await db.exec(readFileSync(new URL(file,import.meta.url),'utf8'));
+ for(const user of[owner,manager,outsider])await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())",[user,`${user}@example.test`]);
+ for(const t of[tenant,foreign])await db.query("insert into public.tenants(id,name,slug,support_email) values($1,'Synthetic company',$2,'desk@example.test')",[t,t]);
+ await db.query('insert into public.fulfillment_client_entitlements(client_tenant_id,activated_by) values($1,$2)',[tenant,owner]);
+ for(const[user,role]of[[owner,'client_owner'],[manager,'client_manager']])await db.query('insert into public.fulfillment_client_members(client_tenant_id,user_id,role,created_by) values($1,$2,$3,$4)',[tenant,user,role,owner]);
+ await actor(manager);await denied(()=>prepare('a'.repeat(64),id(20)),'42501');await actor(outsider);await denied(()=>prepare('a'.repeat(64),id(20)),'42501');
+ await actor(owner);const flow=await prepare('a'.repeat(64),id(20));eq((await prepare('a'.repeat(64),id(20))).flow_id,flow.flow_id);await denied(()=>prepare('b'.repeat(64),id(20)),'23514');
+ const ownFlow=()=>value("select public.read_square_oauth_flow($1,'test','EXAMPLE_APP') value",['a'.repeat(64)]);eq((await ownFlow()).status,'pending');eq(JSON.stringify(await ownFlow()).includes('claim_id'),false);
+ await actor(outsider);await denied(()=>claim('a'.repeat(64)),'42501');await actor(owner);const claimed=await claim('a'.repeat(64));eq(claimed.status,'exchanging');await denied(()=>claim('a'.repeat(64)),'40001');
+ const context={tenantId:tenant,providerId:flow.provider_id,environment:'test',applicationId:'EXAMPLE_APP',merchantId:'EXAMPLE_MERCHANT'},ring={activeKeyId:'test-key',keys:new Map([['test-key',randomBytes(32)]])};
+ const tokens={accessToken:'synthetic-access',refreshToken:'synthetic-refresh',merchantId:context.merchantId,expiresAt:new Date(Date.now()+86400000).toISOString(),scopes:[...core.squareCheckoutScopes]};
+ const envelope=core.sealSquareTokens(tokens,context,ring);
+ const complete=(box=envelope,expires=tokens.expiresAt)=>value('select public.complete_square_oauth_flow($1,$2,$3,$4,$5,$6) value',[flow.flow_id,claimed.claim_id,context.merchantId,expires,tokens.scopes,JSON.stringify(box)]);
+ await denied(()=>complete(),'42501');await service();await denied(()=>complete({...envelope,refresh_token:'plaintext'}),'22023');
+ const saved=await complete();eq(saved.status,'pending_review');eq((await complete()).version,1);
+ await actor(owner);eq((await ownFlow()).status,'completed');eq((await ownFlow()).connection_status,'pending_review');
+ await actor(owner);const status=await value('select public.read_square_oauth_status($1) value',[tenant]);eq(status.connections.length,1);eq(JSON.stringify(status).includes('token_envelope'),false);eq(JSON.stringify(status).includes('synthetic-access'),false);await denied(()=>value('select public.read_square_oauth_connection($1) value',[flow.provider_id]),'42501');await denied(()=>value('select public.read_square_oauth_status($1) value',[foreign]),'42501');
+ await service();const stored=await value('select public.read_square_oauth_connection($1) value',[flow.provider_id]);eq(core.openSquareTokens(stored.token_envelope,context,ring),tokens);
+ const refresh=await value('select public.claim_square_oauth_refresh($1,1) value',[flow.provider_id]);eq(refresh.status,'claimed');eq((await value('select public.claim_square_oauth_refresh($1,1) value',[flow.provider_id])).status,'busy');
+ const refreshed={...tokens,expiresAt:new Date(Date.now()+172800000).toISOString()},newEnvelope=core.sealSquareTokens(refreshed,context,ring);
+ const finish=box=>value('select public.complete_square_oauth_refresh($1,1,$2,$3,$4,$5) value',[flow.provider_id,refresh.claim_id,refreshed.expiresAt,tokens.scopes,JSON.stringify(box)]);
+ eq((await finish(newEnvelope)).version,2);eq((await finish(newEnvelope)).version,2);await denied(()=>finish(envelope),'23514');await denied(()=>value('select public.claim_square_oauth_refresh($1,1) value',[flow.provider_id]),'40001');
+ await root();eq(Number(await value('select count(*) value from public.payment_providers')),0);
+ // Explicit operator-reviewed fixtures: authorization itself created neither provider.
+ await db.query("insert into public.payment_providers(id,tenant_id,provider_type,display_name,status,external_account_id,environment,onboarding_status,health_status,config_public) values($1,$2,'square','Synthetic OAuth processor','active',$3,'test','connected','healthy',$4)",[flow.provider_id,tenant,context.merchantId,JSON.stringify({oauthApplicationId:'EXAMPLE_APP',oauthScopes:tokens.scopes})]);
+ await db.query("insert into public.payment_providers(id,tenant_id,provider_type,display_name,status,external_account_id,environment,onboarding_status,health_status) values($1,$2,'square','Synthetic personal-token processor','active','OTHER_MERCHANT','test','connected','healthy')",[id(90),foreign]);await service();
+ const revoke=(event,when,hash='d'.repeat(64))=>value("select public.record_square_oauth_revocation('test','EXAMPLE_APP',$1,$2,$3,$4) value",[context.merchantId,event,when,hash]);
+ const eventAt=await value('select clock_timestamp() value');eq((await revoke('REVOCATION',eventAt)).reason,'recorded-revoked');eq((await revoke('REVOCATION',eventAt)).reason,'already-recorded');await denied(()=>revoke('REVOCATION',eventAt,'e'.repeat(64)),'23514');await denied(()=>value('select public.read_square_oauth_connection($1) value',[flow.provider_id]),'42501');await denied(()=>value('select public.claim_square_oauth_refresh($1,3) value',[flow.provider_id]),'40001');
+ await root();eq(await value('select status value from public.payment_providers where id=$1',[flow.provider_id]),'disabled');eq(await value('select status value from public.payment_providers where id=$1',[id(90)]),'active');await service();
+ await actor(owner);const fresh=await prepare('d'.repeat(64),id(31)),freshClaim=await claim('d'.repeat(64));eq(fresh.provider_id,flow.provider_id);await service();
+ eq((await value('select public.complete_square_oauth_flow($1,$2,$3,$4,$5,$6) value',[fresh.flow_id,freshClaim.claim_id,context.merchantId,tokens.expiresAt,tokens.scopes,JSON.stringify(envelope)])).status,'pending_review');
+ await root();eq(await value('select status value from public.payment_providers where id=$1',[flow.provider_id]),'disabled');await service();
+ eq((await revoke('OLDER_REVOCATION','2020-01-01T00:00:00Z')).reason,'recorded-stale');eq((await value('select public.read_square_oauth_connection($1) value',[flow.provider_id])).status,'pending_review');
+ // A revocation arriving before the first connection row must not be lost.
+ await actor(owner);const racing=await value("select public.prepare_square_oauth_flow($1,'test','SECOND_APP',$2,$3) value",[tenant,'e'.repeat(64),id(32)]);const racingClaim=await value("select public.claim_square_oauth_flow($1,'test','SECOND_APP',false) value",['e'.repeat(64)]);await service();
+ const revokedBeforeCommit=await value('select clock_timestamp() value');eq((await value("select public.record_square_oauth_revocation('test','SECOND_APP','SECOND_MERCHANT','EARLY_REVOCATION',$1,$2) value",[revokedBeforeCommit,'e'.repeat(64)])).reason,'recorded-unmatched');
+ const secondTokens={...tokens,merchantId:'SECOND_MERCHANT'},secondContext={...context,providerId:racing.provider_id,applicationId:'SECOND_APP',merchantId:'SECOND_MERCHANT'},secondEnvelope=core.sealSquareTokens(secondTokens,secondContext,ring);
+ await denied(()=>value('select public.complete_square_oauth_flow($1,$2,$3,$4,$5,$6) value',[racing.flow_id,racingClaim.claim_id,secondTokens.merchantId,secondTokens.expiresAt,secondTokens.scopes,JSON.stringify(secondEnvelope)]),'40001');
+ // Completing a formerly authorized intent must recheck the actual owner's current access.
+ await actor(owner);const suspended=await prepare('c'.repeat(64),id(30)),suspendedClaim=await claim('c'.repeat(64));await root();await db.query("update public.fulfillment_client_members set status='disabled' where client_tenant_id=$1 and user_id=$2",[tenant,owner]);await service();await denied(()=>value('select public.complete_square_oauth_flow($1,$2,$3,$4,$5,$6) value',[suspended.flow_id,suspendedClaim.claim_id,context.merchantId,tokens.expiresAt,tokens.scopes,JSON.stringify(envelope)]),'42501');
+ await root();eq(Number(await value('select count(*) value from public.payment_providers')),2);eq(Number(await value('select count(*) value from public.payment_transactions')),0);eq(Number(await value('select count(*) value from public.fulfillment_stock_ledger')),0);
+ eq(await value("select has_table_privilege('authenticated','app_private.square_oauth_connections','SELECT') value"),false);eq(await value("select has_table_privilege('service_role','app_private.square_oauth_connections','SELECT') value"),false);await denied(()=>db.exec('delete from app_private.square_oauth_events'),'42501');
+ await denied(()=>db.exec('delete from app_private.square_oauth_revocations'),'42501');eq(Number(await value('select count(*) value from public.fulfillment_client_members')),2);
+ console.log(`Square OAuth storage: ${checks} PostgreSQL assertions passed; zero provider, payment, stock or membership grants.`);
+}finally{await db.close();}

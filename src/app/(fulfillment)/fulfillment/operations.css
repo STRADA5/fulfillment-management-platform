@@ -1,0 +1,34 @@
+/* Scoped copy of the approved Bulk workspace treatment; no merchant CSS changes. */
+.strada-fulfillment {
+  --background: #031221;
+  --foreground: #f2f7ff;
+  --card: #091f31;
+  --muted: #13334a;
+  --muted-foreground: #b7cedd;
+  --border: #2b4b61;
+  --primary: #04dbe8;
+  --primary-foreground: #00222a;
+  color: var(--foreground);
+  background: var(--background);
+  color-scheme: dark;
+}
+.strada-fulfillment :focus-visible { outline:3px solid #65f6ff; outline-offset:4px; }
+.strada-fulfillment :is(.bg-white,.bg-slate-50) { background-color: #091f31; }
+.strada-fulfillment :is(.text-slate-950,.text-slate-900,.text-slate-800) { color: #f1f7ff; }
+.strada-fulfillment :is(.text-slate-700,.text-slate-600,.text-slate-500) { color: #b7cedd; }
+.strada-fulfillment :is(.border-slate-200,.border-slate-300,.border) { border-color: #2b4b61; }
+.strada-fulfillment :is(input,select,textarea) { background-color: #051523; color: #f2f7ff; }
+.strada-fulfillment :is(.text-blue-700,.text-blue-600) { color: #47e6ef; }
+.strada-fulfillment .text-red-700 { color: #ffb4b4; }
+.strada-fulfillment .text-emerald-700 { color: #7fe6b8; }
+.strada-fulfillment :is(button,a).bg-slate-950 { background: #04dbe8; color: #00222a; }
+.strada-fulfillment a.bg-cyan-400 { color: #00222a; }
+.strada-fulfillment :is(.bg-amber-50,.bg-red-50,.bg-emerald-50,.bg-indigo-50,.bg-cyan-50) { background-color: #13334a; }
+.strada-fulfillment .text-red-900 { color: #ffb4b4; }
+.strada-fulfillment .text-emerald-900 { color: #7fe6b8; }
+.strada-fulfillment :is(.text-amber-700,.text-amber-800,.text-amber-900,.text-amber-950) { color: #ffe1a3; }
+.strada-fulfillment :is(button,a).bg-cyan-300 { color: #00222a; }
+.strada-fulfillment aside .bg-white { background: #08dce9; color: #00222a; }
+.strada-fulfillment aside .strada-brand > span { font-size: 23px; }
+.strada-fulfillment a:hover { text-decoration: underline; }
+.strada-fulfillment summary:hover { background: #13334a; }

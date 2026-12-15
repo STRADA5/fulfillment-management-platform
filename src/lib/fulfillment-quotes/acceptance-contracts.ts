@@ -1,0 +1,11 @@
+import {z} from 'zod';
+import {QuoteDiscount,QuoteShipping} from './contracts';
+import {QuoteInvoiceSummary,PublicQuoteInvoice} from './invoice-contracts';
+export const QuoteOfferToken=z.string().regex(/^[A-Za-z0-9_-]{43}$/);
+export const QuoteNotificationState=z.enum(['not_sent','sending','sent','failed','unconfirmed']);
+export const QuoteAcceptanceStatus=z.object({quote_id:z.uuid(),tenant_id:z.uuid(),state:z.enum(['not_accepted','accepted']),accepted_at:z.string().datetime({offset:true}).nullable(),notification:QuoteNotificationState,invoice:QuoteInvoiceSummary.nullable().optional()});
+export const QuoteAcceptanceEntry=z.object({quote_id:z.uuid(),quote_number:z.string(),customer_name:z.string(),accepted_at:z.string().datetime({offset:true}),superseded:z.boolean(),deleted:z.boolean(),notification:QuoteNotificationState,invoice:QuoteInvoiceSummary.nullable().optional()});
+const amount=z.number().int().nonnegative().max(2000000000);
+export const EmailedQuote=z.object({quote_number:z.string(),company_name:z.string(),customer_name:z.string(),notes:z.string().max(2000),currency:z.literal('USD'),lines:z.array(z.object({name:z.string(),specification:z.string(),units_per_pack:z.union([z.literal(1),z.literal(6),z.literal(10),z.literal(12),z.literal(100)]),quantity:z.number().int().positive(),unit_price_cents:amount,line_total_cents:amount})).min(1).max(50),subtotal_cents:amount,discount:QuoteDiscount.optional(),discount_cents:amount.optional(),shipping:QuoteShipping.optional(),shipping_extra_cents:amount.optional(),shipping_cents:amount.optional(),total_cents:amount.optional()});
+export const EmailedQuoteOffer=z.discriminatedUnion('state',[z.object({state:z.literal('unavailable')}),z.object({state:z.enum(['offered','accepted']),quote:EmailedQuote,expires_at:z.string().datetime({offset:true}),accepted_at:z.string().datetime({offset:true}).nullable(),invoice:PublicQuoteInvoice.nullable().optional()})]);
+export type QuoteAcceptanceResult={state:'accepted';accepted_at:string}|{state:'unavailable'|'uncertain'};

@@ -1,16 +1,10 @@
+import "server-only";
 import { cache } from "react";
-import { redirect } from "next/navigation";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-import { createClient } from "@/lib/supabase/server";
-
-export const getAuthenticatedUser = cache(async () => {
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.getUser();
-  return error ? null : data.user;
+// React cache is scoped to a server render. Never persist identities across requests.
+export const readAuthSession = cache(async () => {
+  const client = await createSupabaseServerClient();
+  const { data, error } = await client.auth.getUser();
+  return { client, user: error ? null : data.user, error };
 });
-
-export async function requireUser() {
-  const user = await getAuthenticatedUser();
-  if (!user) redirect("/login");
-  return user;
-}

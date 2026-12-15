@@ -1,0 +1,56 @@
+// Fictional local companies only. Never accepts a database URL or hosted target.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {PGlite} from '@electric-sql/pglite';
+import {pgcrypto} from '@electric-sql/pglite/contrib/pgcrypto';
+import {seedCompanyPriceEditor,editorId as id} from './helpers/company-price-editor-fixture.mjs';
+assert.equal(process.argv.length,2);const db=new PGlite({extensions:{pgcrypto}});let checks=0;
+const check=(v,m)=>{assert.ok(v,m);checks++;},deny=async(fn,code='42501')=>{await assert.rejects(fn,e=>e.code===code);checks++;};
+try{
+ const f=await seedCompanyPriceEditor(db);
+ await db.exec(readFileSync('supabase/proposed-staff-invitation-registration.sql','utf8'));
+ // Use exact current Main owner-only guards as well as the extraction fixture.
+ for(const r of JSON.parse(readFileSync('tmp/client-pause-owner-callers.json','utf8')).filter(r=>r.schema==='app_private'&&r.name.startsWith('require_')))await db.exec(r.definition);
+ for(const p of ['proposed-client-onboarding.sql','proposed-staff-mail-delivery.sql','proposed-strada-relationship-control.sql','proposed-client-pause-controls.sql','proposed-client-pause-workspace-views.sql','proposed-client-pause-invitation-gates.sql','proposed-client-pause-history.sql'])await db.exec(readFileSync('supabase/'+p,'utf8'));
+ await db.query('insert into public.profiles(id,email)values($1,$2)',[f.clientOwner,'fictional-owner@example.test']);
+ await db.query("insert into public.tenant_members(tenant_id,user_id,role,status,access_origin)values($1,$2,'owner','active','tenant')",[f.client,f.clientOwner]);
+ await f.actor(f.clientOwner);await db.exec('begin read only');
+ await deny(()=>f.value('select public.read_fulfillment_product_setup($1) value',[f.client]),'25006');await db.exec('rollback;reset role');
+ await db.exec(readFileSync('supabase/proposed-client-pause-read-only-gate.sql','utf8'));
+ await f.actor(f.clientOwner);await db.exec('begin read only');check((await f.value('select public.read_fulfillment_product_setup($1) value',[f.client])).total===0,'read-only product list can load without write locks');await db.exec('rollback;reset role');
+ const sf='8174278e-afa5-46e7-b57a-01a1c618a182';await db.query("insert into public.tenants(id,name,slug,support_email)values($1,'Fictional Strada','fictional-strada','test@example.test')",[sf]);await db.query("update public.fulfillment_provider_accounts set operator_tenant_id=$1,account_kind='internal' where id=$2",[sf,f.provider]);
+ const relation=await f.value('select id value from public.fulfillment_client_relationships where provider_id=$1',[f.provider]);
+ await db.query("insert into public.fulfillment_client_services(relationship_id,service_key,status)values($1,'fulfillment','enabled')",[relation]);
+ const snapshot=await f.value("select md5(string_agg(to_jsonb(b)::text,'' order by id)) value from app_private.fulfillment_selling_price_books b");
+ const state=()=>f.value('select public.read_strada_client_control($1) value',[relation]);
+ const change=(s,operation,request,verification=null)=>f.value('select public.change_strada_client_control($1,$2,$3,$4,$5,$6) value',[relation,JSON.stringify(s.versions),operation,'Fictional membership review',verification?JSON.stringify(verification):null,request]);
+ const verified={source:'manual_membership_payment_verification',confirmed:true,reference:'FICTIONAL-MEMBERSHIP-RECEIPT',amount_cents:10000,currency:'USD',paid_at:new Date().toISOString(),period_end:new Date(Date.now()+31*86400000).toISOString().slice(0,10)};
+ await f.actor(f.clientOwner);await deny(state);await f.actor(f.sales);await deny(state);await f.actor(f.outsider);await deny(state);
+ await db.exec('reset role');await db.query("insert into public.fulfillment_staff_invitations(id,scope_kind,client_tenant_id,invited_email,role,invited_by,expires_at)values($1,'client',$2,$3,'salesperson',$4,now()+interval '1 day')",[id(960),f.client,f.outsider+'@example.test',f.clientOwner]);
+ await f.actor(f.manager);const initial=await state();check(!initial.workspace_paused&&!initial.fulfillment_paused,'installation creates no pause');
+ const paused=await change(initial,'pause_workspace',id(950));check(paused.workspace_paused&&!paused.fulfillment_paused,'workspace pause leaves fulfillment independent');assert.deepEqual(await change(initial,'pause_workspace',id(950)),paused);checks++;
+ await deny(()=>change(initial,'pause_fulfillment',id(951)),'40001');
+ await f.actor(f.clientOwner);await db.exec('begin read only');await deny(()=>f.value('select public.read_fulfillment_product_setup($1) value',[f.client]));await db.exec('rollback');
+ await f.actor(f.clientOwner);await deny(()=>f.value('select public.read_strada_client_control($1) value',[relation]));check(!(await f.value('select public.list_fulfillment_workspaces() value')).some(x=>x.id===f.client),'workspace pause removes client dashboard visibility');check((await f.value('select public.list_fulfillment_access_contexts() value')).clients.length===0,'workspace pause removes client capability contexts');
+ await f.actor(f.outsider);await deny(()=>f.value('select public.accept_fulfillment_staff_invitation($1,1,$2) value',[id(960),id(961)]));check(!await f.value('select public.staff_invitation_signup_eligible($1,$2) value',[id(960),f.outsider+'@example.test']),'paused company cannot recruit through anonymous signup eligibility');
+ await db.exec('reset role');check(!await f.value("select app_private.has_fulfillment_client_capability($1,$2,'client.sales.create') value",[f.sales,f.client]),'paused salesperson cannot create a sale');check(!await f.value('select app_private.is_fulfillment_client_manager($1,$2) value',[f.clientOwner,f.client]),'paused owner cannot manage workspace');
+ await db.query("insert into public.tenants(id,name,slug,support_email)values($1,'Fictional other supplier','fictional-other-supplier','desk@example.test')",[id(990)]);
+ await db.query("insert into public.fulfillment_provider_accounts(id,operator_tenant_id,account_kind,status)values($1,$2,'external','active')",[id(991),id(990)]);
+ await db.query("insert into public.fulfillment_provider_services(provider_id,service_key,status)values($1,'fulfillment','enabled')",[id(991)]);
+ await db.query("insert into public.fulfillment_client_relationships(id,provider_id,client_tenant_id,requested_by,status)values($1,$2,$3,$4,'pending_client_acceptance')",[id(992),id(991),f.client,f.manager]);
+ await db.query("insert into public.fulfillment_client_services(relationship_id,service_key,status)values($1,'fulfillment','requested')",[id(992)]);
+ await f.actor(f.clientOwner);await deny(()=>f.value('select public.accept_fulfillment_client_relationship($1,1,$2) value',[id(992),id(993)]));
+ check(!(await f.value('select public.list_fulfillment_pending_relationships() value')).some(x=>x.id===id(992)),'paused owner cannot reopen the workspace through a pending supplier relationship');
+ await f.actor(f.clientOwner);await deny(()=>f.value('select app_private.require_bulk_seller($1) value',[f.client]));await deny(()=>f.value('select app_private.require_client_brand_manager($1) value',[f.client]));await deny(()=>f.value('select app_private.require_order_invoice_actor($1,false) value',[f.client]));await deny(()=>f.value('select app_private.require_opening_count_manager($1) value',[f.client]));
+ await db.exec('reset role');check(await f.value('select app_private.is_direct_tenant_owner($1,$2) value',[f.clientOwner,f.client]),'pause preserves business ownership');
+ await f.actor(f.clientOwner);check((await f.value('select public.read_my_paused_workspaces() value')).some(x=>x.id===f.client),'paused owner sees an honest company-specific pause notice');
+ await f.actor(f.manager);await deny(()=>change(paused,'restore_workspace',id(952)),'23514');const restored=await change(paused,'restore_workspace',id(953),verified);check(!restored.workspace_paused&&restored.payment_verification_recorded,'restore records manual verification without charging');
+ const fulfillmentPaused=await change(restored,'pause_fulfillment',id(954));check(fulfillmentPaused.fulfillment_paused&&!fulfillmentPaused.workspace_paused,'fulfillment pause leaves own workspace independent');
+ await db.exec('reset role');check(await f.value("select app_private.has_fulfillment_client_capability($1,$2,'client.sales.create') value",[f.sales,f.client]),'service pause preserves client sale authorization');await f.actor(f.clientOwner);check((await f.value('select public.list_fulfillment_workspaces() value')).some(x=>x.id===f.client&&!x.can_ship),'service-only pause keeps client workspace without shipping');await f.actor(f.manager);check(!(await f.value('select public.list_fulfillment_workspaces() value')).some(x=>x.id===f.client),'service-only pause removes provider warehouse operation scope');await db.exec('reset role');await deny(()=>f.value("select app_private.require_active_fulfillment_relationship($1,$2,$3,'fulfillment') value",[relation,f.provider,f.client]));
+ await f.actor(f.manager);await deny(()=>change(fulfillmentPaused,'restore_fulfillment',id(955),{...verified,confirmed:false}),'23514');
+ const allRestored=await change(fulfillmentPaused,'restore_fulfillment',id(956),verified);check(!allRestored.fulfillment_paused&&allRestored.fulfillment_status==='enabled','verified restore only re-enables its previously paused service');
+ await db.exec('reset role');check(Number(await f.value('select count(*) value from public.payment_transactions'))===0,'manual verification never fabricates processor payment records');check(Number(await f.value('select count(*) value from public.fulfillment_client_members'))===2,'no members are created, deleted or granted roles');check(await f.value("select md5(string_agg(to_jsonb(b)::text,'' order by id)) value from app_private.fulfillment_selling_price_books b")===snapshot,'past and current price books stay unchanged');
+ await assert.rejects(()=>db.exec("update app_private.strada_client_control_events set reason='changed'"),/fulfillment_immutable_record/);checks++;
+ await f.actor(f.manager);await f.value('select public.revoke_fulfillment_client_relationship($1,1,$2) value',[relation,id(957)]);check((await state()).relationship_status==='revoked','Strada retains the historical relationship after revocation');const history=await f.value('select public.read_strada_client_history($1) value',[relation]);check(history.read_only&&history.records_preserved&&history.events.length===4,'Strada can read its immutable control history after revocation');await deny(()=>change(allRestored,'pause_workspace',id(958)),'40001');
+ console.log(JSON.stringify({status:'passed',checks,hosted:false,real_companies_paused:0}));
+}catch(e){console.error(JSON.stringify({status:'failed',checks,code:e.code,message:e.message,where:e.where}));process.exitCode=1;}finally{await db.close();}

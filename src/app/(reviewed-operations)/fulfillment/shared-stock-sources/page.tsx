@@ -1,0 +1,21 @@
+import {randomUUID} from 'node:crypto';
+import {z} from 'zod';
+import {getCustomerApprovalSession} from '@/lib/customer-portal/access-approval';
+import {SharedSourceReview,SharedSourceApproval} from '@/lib/fulfillment-pos/shared-source-packages';
+import {packLabel} from '@/lib/fulfillment-inventory/packs';
+import {approveSharedPosSource} from './actions';
+export const dynamic='force-dynamic';
+export default async function PosSourcePage({searchParams}:{searchParams:Promise<Record<string,unknown>>}){
+ const query=await searchParams,account=z.uuid().safeParse(query.account),request=z.uuid().safeParse(query.request).data??randomUUID();
+ let review:z.infer<typeof SharedSourceReview>|null=null,approval:z.infer<typeof SharedSourceApproval>|null=null;
+ try{const{client,user}=await getCustomerApprovalSession();if(account.success){const r=await client.rpc('read_shared_pos_source_packages',{p_account:account.data}),p=SharedSourceReview.safeParse(r.data);if(!r.error&&p.success&&p.data.actor_id===user.id&&p.data.account_id===account.data)review=p.data;
+  if(z.uuid().safeParse(query.request).success){const saved=await client.rpc('read_shared_pos_source_approval',{p_account:account.data,p_request:query.request}),proof=SharedSourceApproval.safeParse(saved.data);if(!saved.error&&proof.success&&proof.data.actor_id===user.id&&proof.data.account_id===account.data&&proof.data.request_id===query.request&&proof.data.owner_id===review?.owner_id)approval=proof.data;}
+ }}catch{/* Existing owner authority is mandatory. */}
+ return <main className="mx-auto grid max-w-5xl gap-5 p-4 text-slate-100 sm:p-7"><a className="min-h-11 text-cyan-200 underline" href="/fulfillment/buyers">Buyer accounts</a><h1 className="text-3xl font-semibold">Shared POS source packages</h1>{!review?<p role="alert">Source package review is unavailable. Open this from the buyer’s source business using an existing manager account.</p>:<>
+  <h2 className="text-xl font-semibold">{review.account_name} · {review.pricing_tier==='internal_cost'?'Internal purchase cost':review.pricing_tier==='tier_2'?'Tier 2':review.pricing_tier==='tier_3'?'Top Tier':review.pricing_tier}</h2><p>Review the source packages this buyer may use for shared-warehouse POS sales. Amounts come from the existing approved purchase price plan. The buyer keeps its own customer selling prices.</p>
+  {approval?<p className="text-cyan-200">The original source approval is verified: {approval.approved_packages} packages approved. {approval.unpriced_packages} packages lacked eligible source prices at that review.</p>:query.check==='yes'||query.saved==='yes'?<p role="alert" className="text-amber-200">The original approval could not be verified. Keep this request before retrying; no success is assumed.</p>:null}
+  <p>{review.items.length} priced packages · {review.unpriced_packages} packages without eligible source prices</p>
+  <div className="grid gap-3 sm:grid-cols-2">{review.items.map(i=><article key={i.terms.variant_id} className="min-w-0 rounded-xl border border-slate-700 bg-slate-900 p-4"><h3 className="break-words font-semibold">{i.name}</h3><p className="mt-2">{packLabel(i.terms.size)} · ${(i.terms.unit_price_cents/100).toFixed(2)}</p><p className="mt-2 break-all text-sm text-slate-300">{i.terms.sku}</p></article>)}</div>
+  <form action={approveSharedPosSource} className="grid gap-4 rounded-xl border border-slate-700 bg-slate-900 p-5"><input type="hidden" name="account" value={review.account_id}/><input type="hidden" name="request" value={request}/><input type="hidden" name="snapshot" value={JSON.stringify(review)}/><label className="grid gap-2">Approval reference<input className="min-h-11 rounded border border-slate-600 bg-slate-950 px-3" name="reference" required maxLength={120}/></label><label className="flex min-h-11 items-start gap-3"><input type="checkbox" name="reviewed" value="yes" required/>I reviewed these exact source package identities and their existing purchase prices for this buyer.</label><button disabled={!review.items.length} className="min-h-11 justify-self-start rounded bg-cyan-300 px-4 py-3 font-semibold text-slate-950 disabled:opacity-40">Approve reviewed source packages</button></form>
+ </>}</main>;
+}

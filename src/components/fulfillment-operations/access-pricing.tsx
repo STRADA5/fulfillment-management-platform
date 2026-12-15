@@ -1,0 +1,1 @@
+export function FulfillmentAccessPricing() { return <section className="mt-6 rounded-xl border p-5"><h2 className="font-semibold">Independent workspace</h2><p className="mt-2 text-sm">This installation does not use Strada Suite platform subscriptions. Payment processors, billing and automated shipping require separate administrator setup.</p></section>; }

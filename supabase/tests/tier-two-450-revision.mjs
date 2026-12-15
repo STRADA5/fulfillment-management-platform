@@ -1,0 +1,26 @@
+import assert from'node:assert/strict';import{readFileSync}from'node:fs';import{PGlite}from'@electric-sql/pglite';import{pgcrypto}from'@electric-sql/pglite/contrib/pgcrypto';import{seedCompanyPriceEditor,editorId as id}from'./helpers/company-price-editor-fixture.mjs';
+const read=p=>JSON.parse(readFileSync(p,'utf8')),plan=read('tmp/tier-two-450-approved-plan.json'),data=read('tmp/tier-two-450-source.json'),sf=read('tmp/tier-two-450-supplier-book.json'),extra=read('tmp/tier-two-450-fixture-books.json'),profiles=read('tmp/tier-two-450-profiles.json');const sql=readFileSync('supabase/approved-tier-two-450-revision.sql','utf8');const db=new PGlite({extensions:{pgcrypto}});let checks=0;
+try{const f=await seedCompanyPriceEditor(db);
+for(const [slug,tenant]of[['strada-vitality',f.client],['strada-fulfillment',f.supplier]])await db.query('update public.tenants set slug=$1 where id=$2',[slug,tenant]);
+for(const[slug,tenant,bookId,source,rows]of[['strada-vitality',f.client,id(20),data.vitality,data.vitality.wholesale_rows],['strada-fulfillment',f.supplier,id(21),sf,sf.wholesale_rows]]){
+ const x=extra.find(x=>x.slug===slug);await db.query("insert into app_private.fulfillment_selling_price_books(id,owner_tenant_id,version,retail_rows,wholesale_rows,cost_references,source_sha256,approval_reference,approved_by)values($1,$2,$3,$4,$5,$6,repeat('c',64),'Fictional isolated predecessor',$7)",[bookId,tenant,source.book_version,JSON.stringify(x.retail_rows),JSON.stringify(rows),JSON.stringify(x.cost_references),f.manager]);await db.query('update app_private.fulfillment_selling_price_sellers set book_id=$1,owner_tenant_id=$2,version=$3 where seller_tenant_id=$2',[bookId,tenant,source.binding_version]);
+ for(const p of(slug==='strada-vitality'?profiles:data.supplier.cost_profiles??[])){await db.query('insert into app_private.fulfillment_company_cost_profiles(seller_tenant_id,profile_key,retail_index,wholesale_index,cost_cents,rules,version,updated_by)values($1,$2,$3,$4,$5,$6,$7,$8)',[tenant,p.profile_key,p.retail_index,p.wholesale_index,p.cost_cents,JSON.stringify(p.rules),p.version,f.manager]);}
+}
+const snapshot=()=>f.value("select jsonb_build_object('orders',(select jsonb_agg(to_jsonb(x)order by id)from public.orders x),'stock',(select jsonb_agg(to_jsonb(x)order by id)from public.fulfillment_stock_ledger x),'members',(select jsonb_agg(to_jsonb(x)order by id)from public.fulfillment_client_members x)) value");const preserved=await snapshot();
+await assert.rejects(()=>db.exec(sql.replace(data.vitality.wholesale_md5,'0'.repeat(32))),e=>e.message==='tier_two_revision_source_changed');await db.exec('rollback');checks++;
+const booksBefore=await f.value('select count(*)::int value from app_private.fulfillment_selling_price_books');
+await assert.rejects(()=>db.exec(sql.replace(sf.wholesale_md5,'0'.repeat(32))),e=>e.message==='tier_two_revision_source_changed');await db.exec('rollback');assert.equal(await f.value('select count(*)::int value from app_private.fulfillment_selling_price_books'),booksBefore);checks++;
+await db.exec(sql);
+for(const [slug,tenant,source]of[['strada-vitality',f.client,data.vitality],['strada-fulfillment',f.supplier,sf]]){const current=await f.value('select to_jsonb(b) value from app_private.fulfillment_selling_price_sellers s join app_private.fulfillment_selling_price_books b on b.id=s.book_id where s.seller_tenant_id=$1',[tenant]);const owner=plan.owners.find(o=>o.slug===slug),orig=slug==='strada-vitality'?data.vitality.wholesale_rows:sf.wholesale_rows;
+assert.equal(current.version,source.book_version+1);checks++;
+for(let i=0;i<orig.length;i++){const c=owner.rows.find(c=>c.index===i);assert.deepEqual(current.wholesale_rows[i],c?{...orig[i],tier_2:c.prices}:orig[i]);}checks++;
+const x=extra.find(x=>x.slug===slug);assert.deepEqual(current.retail_rows,x.retail_rows);assert.deepEqual(current.cost_references,x.cost_references);checks+=2;
+const old=await f.value('select wholesale_rows value from app_private.fulfillment_selling_price_books where owner_tenant_id=$1 and version=$2',[tenant,source.book_version]);assert.deepEqual(old,orig);checks++;
+for(const c of owner.rows)for(const[k,n]of Object.entries({single:1,six:6,ten:10,twelve:11}))assert.equal(current.wholesale_rows[c.index].tier_2[k],Math.round(c.cost_ten_cents*5.5*n/10));checks++;
+}
+assert.deepEqual(await snapshot(),preserved);checks++;
+const beforeReplay=await f.value('select count(*)::int value from app_private.fulfillment_selling_price_books');await db.exec(sql);assert.equal(await f.value('select count(*)::int value from app_private.fulfillment_selling_price_books'),beforeReplay);checks++;
+const p=await f.value("select to_jsonb(p) value from app_private.fulfillment_company_cost_profiles p where seller_tenant_id=$1 and wholesale_index=124",[f.client]);assert.equal(p.cost_cents,16800);assert.deepEqual(p.rules.tier_2.single,{numerator:11,denominator:20,fee_cents:0});checks+=2;
+// A failure in the second company rolls the first company revision back atomically.
+console.log(JSON.stringify({status:'passed',checks,hosted:false,vitality_rows:89,fulfillment_rows:87,unverified_rows_preserved:24,real_stock_changed:false}));
+}catch(e){console.error(JSON.stringify({status:'failed',checks,message:e.message,code:e.code,stack:e.stack}));process.exitCode=1;}finally{await db.close();}

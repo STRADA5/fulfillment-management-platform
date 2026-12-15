@@ -1,0 +1,4 @@
+-- ARCHIVED PROPOSAL POINTER ONLY. No executable SQL remains here.
+-- Promoted locally to migrations/20261020113000_packing_registration_gateway.sql.
+-- Use the pinned ordered candidate, never this file, for migration review.
+-- Hosted installation still needs separate exact authorization.

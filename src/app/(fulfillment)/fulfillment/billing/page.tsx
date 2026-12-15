@@ -1,0 +1,3 @@
+import Link from "next/link";
+import { getFulfillmentSession } from "@/lib/fulfillment-operations/data";
+export default async function Billing() { await getFulfillmentSession(); return <main className="mx-auto max-w-3xl p-8"><h1 className="text-3xl font-semibold">Billing integrations</h1><p className="mt-4">Strada Suite platform subscriptions are not connected to this independent installation. Your administrator must configure and review a separate billing integration before accepting payments.</p><Link href="/fulfillment" className="mt-5 inline-block underline">Return to fulfillment</Link></main>; }

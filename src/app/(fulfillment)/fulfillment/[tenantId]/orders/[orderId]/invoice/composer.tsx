@@ -1,0 +1,9 @@
+'use client';
+import {useActionState,useState} from 'react';
+import {issueOrderInvoice} from './actions';
+import {OrderInvoiceView} from '@/components/fulfillment-operations/order-invoice';
+import type {InvoiceResult,OrderInvoiceDocument} from '@/lib/fulfillment-operations/invoice-contracts';
+export function InvoiceComposer({initial,request}:{initial:OrderInvoiceDocument;request:string}){
+ const[original]=useState({initial,request});const[state,submit,pending]=useActionState(issueOrderInvoice,{} as InvoiceResult);const invoice=state.saved??original.initial;
+ return <div className="grid gap-5"><div className="flex flex-wrap items-center gap-4 print:hidden">{invoice.state==='issued'?<><p role="status" className="text-sm text-emerald-300">Invoice saved.</p><button type="button" className="min-h-11 rounded-lg bg-cyan-300 px-5 font-semibold text-slate-950" onClick={()=>window.print()}>Print / save PDF</button></>:invoice.can_issue?<form action={submit} className="grid gap-3"><input type="hidden" name="tenant" value={invoice.tenant_id}/><input type="hidden" name="order" value={invoice.order_id}/><input type="hidden" name="request" value={original.request}/><input type="hidden" name="source" value={JSON.stringify(original.initial.source)}/><p className="text-sm text-slate-300">Check the details below, then save your invoice. No payment is taken.</p><button disabled={pending} className="min-h-11 w-fit rounded-lg bg-cyan-300 px-5 font-semibold text-slate-950 disabled:opacity-60">{pending?'Saving invoice…':state.uncertain?'Check or finish this invoice':'Save invoice'}</button></form>:<p className="text-sm text-slate-300">An authorized company manager can save this invoice.</p>}{state.error?<p role="alert" className="text-sm text-amber-200">{state.error}</p>:null}</div><OrderInvoiceView invoice={invoice}/></div>;
+}
