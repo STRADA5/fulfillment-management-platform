@@ -56,8 +56,8 @@
   "migrations/20261019230000_packing_request_key_closure.sql": "f122f172af15ec4fb54c41533ade7bd929443bb0f19ac6e855ebd22de7b0fc81",
   "migrations/20261020083000_packing_original_request_read.sql": "350a7e0bf35321eb0e7898d96604cd3eff5c42c09e5f106660a76395bd086c59",
   "migrations/20261020113000_packing_registration_gateway.sql": "6c87dc38cef360f597b0b05b13ac2dc92529ce068bd8087a8bfe6e4ab5748c34",
-  "migrations/20261206120000_special_invoice_stock_reservations.sql": "0b902cd26ceede38c205e5693bc16eb41563d8791002866b9a17bb697fbd2aec",
   "source-manifest.json": "e43efa6570702e963ca548b41827c0faf6f88f33f4cc349d940bf45d9165e924",
   "adapter-manifest.json": "43e598a07c238ec362b70d542ab9de5059b667f8d1f920df2e56628d05131b39",
   "routine-signatures.json": "539ee200cc71f53630cc85ed5757346cca6c89d6d0a190ae64dc104896d38ddd"
 }
+
